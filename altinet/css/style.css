@@ -50,6 +50,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .skip-link:focus { top: 12px; }
 
+/* 화면에는 안 보이고 스크린리더만 읽는 글 */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 /* ---------- 헤더 ---------- */
 .site-header {
   position: fixed; inset: 0 0 auto; z-index: 50;
@@ -81,7 +87,89 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
     linear-gradient(90deg, rgba(3, 11, 31, 0.45) 0%, rgba(3, 11, 31, 0.05) 45%, rgba(3, 11, 31, 0) 100%),
     linear-gradient(135deg, #04163d 0%, #0f71bb 52%, #7fd4f2 100%);
 }
-.hero-content { width: var(--inner); margin: 0 auto; padding-bottom: 120px; }
+.hero { --mx: 50%; --my: 30%; overflow: hidden; }
+.hero-content { position: relative; z-index: 1; width: var(--inner); margin: 0 auto; padding-bottom: 120px; }
+.stats-band { position: relative; z-index: 1; }
+
+/* 배경 격자: 아래로 갈수록 옅어짐 */
+.hero-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-bg::before,
+.hero-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+}
+.hero-bg::before {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.6) 60%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.6) 60%, transparent 100%);
+}
+/* 커서 주변만 격자가 더 밝게 보이는 층 */
+.hero-bg::after {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(220px circle at var(--mx) var(--my), #000 0%, transparent 70%);
+  mask-image: radial-gradient(220px circle at var(--mx) var(--my), #000 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.4s ease;
+}
+/* 커서를 따라오는 은은한 빛 */
+.hero-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(127, 212, 242, 0.22), transparent 65%);
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.hero.is-glowing .hero-bg::after,
+.hero.is-glowing .hero-glow { opacity: 1; }
+
+/* 마우스가 없는 기기(터치)와 움직임 줄이기 설정: 위쪽 가운데에 고정된 빛만 */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .hero-bg::after { opacity: 0.5; transition: none; }
+  .hero-glow { opacity: 0.8; transition: none; }
+}
+
+/* 타이핑되는 핵심 문구: 타이핑 전에도 자리가 보이도록 밑줄 형광펜 */
+.type-phrase {
+  color: #c8ecff;
+  background: linear-gradient(transparent 86%, rgba(127, 212, 242, 0.4) 86%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.type-char { opacity: 0; }
+.type-char.is-typed { opacity: 1; }
+.type-caret {
+  display: inline-block; width: 3px; height: 0.9em;
+  margin-left: 2px; margin-right: -5px; vertical-align: -0.08em;
+  background: #7fd4f2; border-radius: 1px;
+}
+/* 다 치고 나면 세 번 깜빡이고 사라짐 */
+.type-caret.is-done { animation: caret-blink 1s steps(1) 3 forwards; }
+@keyframes caret-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* 키워드 롤링 */
+.hero-roller {
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-top: 26px; padding: 8px 10px 8px 20px;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: clamp(14px, 1.3vw, 16px);
+}
+.roller-label { opacity: 0.85; }
+.roller-window {
+  display: inline-block; height: 1.6em; overflow: hidden;
+  padding: 0 14px; border-radius: 999px; background: rgba(4, 22, 61, 0.45);
+  line-height: 1.6em; text-align: center;
+}
+.roller-track { display: flex; flex-direction: column; transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.roller-track span { display: block; height: 1.6em; font-weight: 700; color: #c8ecff; white-space: nowrap; }
+/* 움직임 줄이기 설정이면 키워드를 한 줄로 모두 보여 줌 */
+.hero-roller.is-static .roller-window { height: auto; white-space: normal; }
+.hero-roller.is-static .roller-track { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 10px; }
 .hero-eyebrow { font-size: 15px; letter-spacing: 0.1em; opacity: 0.85; margin-bottom: 20px; }
 .hero h1 { color: var(--white); font-size: clamp(30px, 4.4vw, 52px); font-weight: 900; line-height: 1.3; }
 .hero-description { margin-top: 28px; font-size: clamp(15px, 1.4vw, 18px); font-weight: 500; opacity: 0.92; }
