@@ -34,17 +34,36 @@
   <main id="main">
     <!-- 첫 화면 -->
     <section class="hero" id="top" aria-labelledby="hero-title">
+      <!-- 배경 격자와 마우스를 따라오는 빛 (꾸밈용이라 스크린리더에서 숨김) -->
+      <div class="hero-bg" aria-hidden="true"><div class="hero-glow"></div></div>
+
       <div class="hero-content">
         <p class="hero-eyebrow hero-step" style="--step: 0">프론트엔드 개발자 육혜인</p>
-        <h1 id="hero-title" class="hero-step" style="--step: 1">기존 화면을 읽고 고치는 일과 <br>새 기능을 만드는 일을 <br>함께 해 온 프론트엔드 개발자</h1>
-        <p class="hero-description hero-step" style="--step: 2">온라인 교육 회사에서 교육 사이트 6곳과 대학 솔루션을,<br class="pc-only"> 광고 회사에서 랜딩페이지 27종과 홈페이지를 만들고 운영했습니다.</p>
-        <div class="hero-actions hero-step" style="--step: 3">
+        <h1 id="hero-title" class="hero-step" style="--step: 1">
+          <span class="sr-only">기존 화면을 읽고 고치는 일과 새 기능을 만드는 일을 함께 해 온 프론트엔드 개발자</span>
+          <span aria-hidden="true"><span class="type-phrase">기존 화면을 읽고 고치는 일</span>과 <br><span class="type-phrase">새 기능을 만드는 일</span>을 <br>함께 해 온 프론트엔드 개발자</span>
+        </h1>
+        <p class="hero-roller hero-step" style="--step: 2">
+          <span class="roller-label">주로 해 온 일</span>
+          <span class="roller-window" aria-hidden="true">
+            <span class="roller-track">
+              <span>반응형 웹</span>
+              <span>Ajax 비동기 저장</span>
+              <span>API 연동</span>
+              <span>크로스브라우징</span>
+              <span>AI 활용 개발</span>
+            </span>
+          </span>
+          <span class="sr-only">반응형 웹, Ajax 비동기 저장, API 연동, 크로스브라우징, AI 활용 개발</span>
+        </p>
+        <p class="hero-description hero-step" style="--step: 3">온라인 교육 회사에서 교육 사이트 6곳과 대학 솔루션을,<br class="pc-only"> 광고 회사에서 랜딩페이지 27종과 홈페이지를 만들고 운영했습니다.</p>
+        <div class="hero-actions hero-step" style="--step: 4">
           <a class="pill-button pill-button--light" href="#projects">대표 프로젝트 보기</a>
           <a class="pill-button pill-button--ghost" href="mailto:6hyein2013@gmail.com">이메일 보내기</a>
         </div>
       </div>
 
-      <div class="stats-band hero-step" style="--step: 4" aria-label="작업 숫자로 보기">
+      <div class="stats-band hero-step" style="--step: 5" aria-label="작업 숫자로 보기">
         <div class="stats-inner">
           <div class="stat-item"><strong><span class="count" data-target="6">6</span>곳</strong><span>반응형으로 바꾼<br>교육 사이트</span></div>
           <div class="stat-item"><strong><span class="count" data-target="27">27</span>종</strong><span>반응형으로 만든<br>광고 랜딩페이지</span></div>
