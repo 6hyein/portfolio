@@ -108,7 +108,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .stat-item + .stat-item { border-left: 1px solid rgba(255, 255, 255, 0.35); }
 .stat-item strong { font-size: clamp(24px, 2.6vw, 38px); font-weight: 900; white-space: nowrap; }
-.stat-item span { font-size: 14px; line-height: 1.4; opacity: 0.9; white-space: nowrap; }
+.stat-item > span { font-size: 14px; line-height: 1.4; opacity: 0.9; white-space: nowrap; }
+.count { font-variant-numeric: tabular-nums; }
 
 /* ---------- 공통 섹션 ---------- */
 .section { padding: 120px 0; }
@@ -260,14 +261,32 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .footer-inner strong { display: block; font-size: 18px; color: var(--text-strong); margin-bottom: 8px; }
 .copyright { color: var(--text-muted); margin-top: 4px; }
 
-/* ---------- 스크롤 등장 ---------- */
-.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
-.js .reveal.is-visible { opacity: 1; transform: none; }
+/* ---------- 첫 화면 순차 등장 ---------- */
+/* --step 순서대로 150ms씩 늦게, 흐림에서 선명하게 */
+.js .hero-step {
+  opacity: 0; transform: translateY(16px); filter: blur(10px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.6s ease;
+  transition-delay: calc(150ms + var(--step, 0) * 150ms);
+}
+.js .hero.is-ready .hero-step { opacity: 1; transform: none; filter: none; }
 
-/* 움직임 줄이기 설정을 켜 사용자는 애니메이션 없이 */
+/* 숫자 띠: '즉시'는 숫자가 다 올라간 뒤에 나타남 */
+.js .count-late { display: inline-block; opacity: 0; transform: scale(0.6); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.js .count-late.is-visible { opacity: 1; transform: none; }
+
+/* ---------- 스크롤 등장 ---------- */
+/* --i 순서대로 90ms씩 늦게, 흐림에서 선명하게 (회사 사이트와 같은 방식) */
+.js .reveal {
+  opacity: 0; transform: translateY(16px); filter: blur(10px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1), filter 0.55s ease;
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js .reveal.is-visible { opacity: 1; transform: none; filter: none; }
+
+/* 움직임 줄이기 설정을 켠 사용자는 애니메이션 없이 */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .js .reveal, .js .hero-step, .js .count-late { opacity: 1; transform: none; filter: none; transition: none; }
   .pill-button { transition: none; }
 }
 
