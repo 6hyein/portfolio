@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no, address=no, email=no">
+  <title>육혜인 | 프론트엔드 개발자 포트폴리오</title>
+  <meta name="description" content="기존 화면을 읽고 고치는 일과 새 기능을 만드는 일을 함께 해 온 프론트엔드 개발자 육혜인의 포트폴리오입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">육혜인 <span>Portfolio</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="메뉴 열기">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+        <a href="#career">경력</a>
+        <a href="#skills">기술</a>
+        <a href="#projects">프로젝트</a>
+        <a href="#integrations">연동</a>
+        <a href="#contact">연락처</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 첫 화면 -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="hero-eyebrow">프론트엔드 개발자 육혜인</p>
+        <h1 id="hero-title">기존 화면을 읽고 고치는 일과 <br>새 기능을 만드는 일을 <br>함께 해 온 프론트엔드 개발자</h1>
+        <p class="hero-description">온라인 교육 회사에서 교육 사이트 6곳과 대학 솔루션을,<br class="pc-only"> 광고 회사에서 랜딩페이지 27종과 홈페이지를 만들고 운영했습니다.</p>
+        <div class="hero-actions">
+          <a class="pill-button pill-button--light" href="#projects">대표 프로젝트 보기</a>
+          <a class="pill-button pill-button--ghost" href="mailto:6hyein2013@gmail.com">이메일 보내기</a>
+        </div>
+      </div>
+
+      <div class="stats-band" aria-label="작업 숫자로 보기">
+        <div class="stats-inner">
+          <div class="stat-item"><strong>6곳</strong><span>반응형으로 바꾼<br>교육 사이트</span></div>
+          <div class="stat-item"><strong>27종</strong><span>시안부터 만든<br>광고 랜딩페이지</span></div>
+          <div class="stat-item"><strong>약 5개</strong><span>학교별 메뉴로 운영한<br>대학 솔루션</span></div>
+          <div class="stat-item"><strong>1~2일 → 즉시</strong><span>모의고사<br>성적 산출</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 경력 -->
+    <section class="section" id="career" aria-labelledby="career-title">
+      <div class="section-inner">
+        <p class="eyebrow">경력</p>
+        <h2 id="career-title">세 회사에서 화면을 만들고 고쳐 왔습니다</h2>
+        <ol class="career-list">
+          <li class="career-item reveal">
+            <div class="career-head">
+              <h3>티앤제이비즈 <span>광고</span></h3>
+              <p class="career-meta">2024.02 ~ 2026.10 | 퍼블리셔, 대리</p>
+            </div>
+            <p>사내 유일 개발자로 홈페이지와 광고 랜딩페이지를 만들고, 5곳이 넘는 사이트를 관리했습니다.</p>
+          </li>
+          <li class="career-item reveal">
+            <div class="career-head">
+              <h3>마이패스 <span>온라인 교육</span></h3>
+              <p class="career-meta">2021.02 ~ 2023.05 | 퍼블리셔, 주임</p>
+            </div>
+            <p>교육 사이트 6곳을 반응형으로 바꿔 유지보수하고, 온라인 모의고사와 대학 솔루션을 새로 만들었습니다.</p>
+          </li>
+          <li class="career-item reveal">
+            <div class="career-head">
+              <h3>모노얼라이언스 <span>솔루션, SI</span></h3>
+              <p class="career-meta">2020.08 ~ 2020.12 | 퍼블리셔, 계약직</p>
+            </div>
+            <p>화면 퍼블리싱과 JSP 화면 문구 수정 등 유지보수를 맡았습니다.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 기술 -->
+    <section class="section section--soft" id="skills" aria-labelledby="skills-title">
+      <div class="section-inner">
+        <p class="eyebrow">기술 스택</p>
+        <h2 id="skills-title">실제로 써 본 정도에 따라 나눴습니다</h2>
+        <div class="skill-grid">
+          <article class="skill-card reveal">
+            <span class="skill-label">실무</span>
+            <ul class="chip-list">
+              <li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>jQuery</li><li>Ajax</li>
+              <li>반응형 (미디어쿼리, rem)</li><li>크로스브라우징</li><li>Tailwind CSS</li><li>Chart.js</li>
+              <li>Adobe XD</li><li>Photoshop</li><li>PHP (서버 연동)</li><li>MySQL</li>
+              <li>생성형 AI (Gemini, ChatGPT, Claude)</li>
+            </ul>
+          </article>
+          <article class="skill-card reveal">
+            <span class="skill-label">프로젝트</span>
+            <ul class="chip-list">
+              <li>Figma</li><li>Git (커밋, 푸시, 코드 리뷰)</li>
+            </ul>
+          </article>
+          <article class="skill-card reveal">
+            <span class="skill-label">학습</span>
+            <ul class="chip-list">
+              <li>Vue.js (기초)</li>
+            </ul>
+          </article>
+        </div>
+        <p class="skill-note">자격증: SQL 개발자 (SQLD)</p>
+      </div>
+    </section>
+
+    <!-- 대표 프로젝트 -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="section-inner">
+        <p class="eyebrow">대표 프로젝트</p>
+        <h2 id="projects-title">무엇을, 왜, 어떻게 했는지 정리했습니다</h2>
+
+        <!-- 1. 웹테스트 -->
+        <article class="project reveal" aria-labelledby="p1-title">
+          <div class="project-top">
+            <div class="project-copy">
+              <p class="project-meta">마이패스 <span>2021.06 ~ 2022.04</span> <span>신규 개발</span></p>
+              <h3 id="p1-title">웹테스트+ 온라인 모의고사</h3>
+              <p class="project-summary">종이 OMR과 엑셀로 1~2일 걸리던 채점을, 제출하면 바로 결과가 나오는 온라인 모의고사로 바꿨습니다.</p>
+              <ul class="tag-list">
+                <li>HTML5/CSS3</li><li>jQuery</li><li>Ajax</li><li>Chart.js</li><li>PHP</li><li>MySQL</li><li>반응형</li>
+              </ul>
+            </div>
+            <figure class="project-shot">
+              <img src="../images/preview_webtest.png" alt="웹테스트+ 응시 화면. 왼쪽에 지문, 오른쪽에 OMR 답안지와 원형 타이머가 있다." loading="lazy">
+              <figcaption class="project-links">
+                <a href="https://job.dokgong.com/webtest/sample" target="_blank" rel="noopener">응시 화면 샘플 보기</a>
+                <a href="https://job.dokgong.com/webtest/" target="_blank" rel="noopener">상품 페이지 보기</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <ol class="flow" aria-label="답안 저장과 채점 흐름">
+            <li>문항 선택</li><li>Ajax 임시 저장</li><li>제출</li><li>PHP 채점</li><li>저장 확인 후 임시 답안 삭제</li><li>결과표</li>
+          </ol>
+
+          <dl class="star">
+            <div class="star-row">
+              <dt>상황</dt>
+              <dd>시험이 끝나면 종이 OMR을 리더기로 판독하고 엑셀로 채점해 성적까지 1~2일이 걸렸고, 인식 오류와 오기입이 잦았습니다. 수험생은 PC, 태블릿, 모바일을 섞어 써서 어느 기기에서든 응시할 수 있는 화면이 필요했습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>역할</dt>
+              <dd>3인 팀에서 수험생 화면의 프론트엔드와 백엔드, 상품 페이지를 맡았습니다. 기획과 관리자 문제은행은 사수가, 시안은 외부 디자이너가 맡았습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>행동</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>글자 크기, 테마, 글씨체 등 화면 설정 10가지와 OMR 위치 4가지를 수험생별로 저장했습니다.</li>
+                  <li>문항을 고를 때마다 Ajax로 임시 답안을 저장해, 새로고침하거나 연결이 끊겨도 풀던 답안이 남게 했습니다.</li>
+                  <li>지문을 스크롤하면 해당 문항의 OMR이 따라오게 했고, OMR 슬라이더는 translate3d와 터치 스와이프로 직접 만들었습니다.</li>
+                  <li>가로/세로 회전 로직이 개인 설정 로직과 충돌하자, 새로 짠 로직 대신 기존 함수를 trigger로 다시 부르게 바꿔 해결했습니다.</li>
+                  <li>학교 제출용 A4 성적표를 인쇄 CSS로 맞추고, 상품 페이지에는 성적 테이블에서 집계한 응시자 평균 차트를 넣었습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>결과</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>성적 산출이 1~2일에서 제출 즉시로 바뀌었습니다.</li>
+                  <li>대학 학과 단위 위탁 모의고사로 운영됐고(1학년 전체, 회당 약 100명 내외), 영업 담당자에게서 제출률이 크게 늘었다는 피드백을 받았습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>배운 점</dt>
+              <dd>같은 기능을 두 곳에서 따로 짜면 충돌합니다. 이미 있는 기능을 다시 부르는 쪽이 안전했습니다.</dd>
+            </div>
+          </dl>
+        </article>
+
+        <!-- 2. 독한공무원 -->
+        <article class="project reveal" aria-labelledby="p2-title">
+          <div class="project-top">
+            <div class="project-copy">
+              <p class="project-meta">마이패스 <span>2021.02 ~ 2021.06</span> <span>운영 중 개선</span></p>
+              <h3 id="p2-title">독한공무원 반응형 리뉴얼과 6개 사이트 확장</h3>
+              <p class="project-summary">1200px 고정 폭 PC 사이트를 운영을 멈추지 않고 반응형으로 바꾸고, 같은 구조의 다른 사이트로 넓혔습니다.</p>
+              <ul class="tag-list">
+                <li>HTML5/CSS3</li><li>jQuery</li><li>Ajax</li><li>반응형</li><li>크로스브라우징</li><li>PHP</li><li>MySQL</li>
+              </ul>
+            </div>
+            <figure class="project-shot">
+              <img src="../images/preview_main.png" alt="독한공무원 메인 화면을 PC와 모바일에서 본 모습" loading="lazy">
+              <figcaption class="project-links">
+                <a href="https://www.dokgong.com/" target="_blank" rel="noopener">독한공무원 사이트 보기</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <ol class="flow" aria-label="반응형 확장 순서">
+            <li>독한공무원 반응형</li><li>운영 중 확인</li><li>같은 구조 사이트에 적용</li><li>사이트별 1~2페이지 조정</li><li>이후 새 사이트도 같은 구조</li>
+          </ol>
+
+          <dl class="star">
+            <div class="star-row">
+              <dt>상황</dt>
+              <dd>모바일에서 가로 스크롤이 생기고 화면이 깨졌습니다. 수강생이 매일 쓰는 사이트라 작업 중에도 멈출 수 없었고, 같은 구조의 사이트가 여러 곳이었습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>역할</dt>
+              <dd>화면 전체(HTML, CSS, JS)와 CI 보드 뷰 파일의 PHP, MySQL 작업을 맡았습니다. 초반 PHP는 실장님의 도움을 받았고, 시안은 외부 디자이너가 만들었습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>행동</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>메인을 2주 만에 반응형으로 바꾸고, 교수진, 교수님 홈, 수강후기, Q&amp;A 순서로 반영했습니다.</li>
+                  <li>큰 수정은 테스트 사이트를 거쳤고, 급한 수정은 PHP IP 조건문으로 저에게만 새 코드가 보이게 해서 확인한 뒤 반영했습니다.</li>
+                  <li>PC는 표, 모바일은 목록인 수강후기를 ul/li 마크업 하나와 미디어쿼리로 만들어, 같은 데이터를 두 번 불러오지 않게 했습니다.</li>
+                  <li>IE와 삼성 인터넷 사용자가 많아 Grid 대신 Flexbox를 쓰고, 두 브라우저에서 따로 확인했습니다.</li>
+                  <li>PC는 px를 그대로 두고, 모바일 구간에서만 rem으로 비례 축소했습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>결과</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>독한공무원에서 문제가 없는 걸 확인한 뒤 독한경찰, 독한소방, 마이패스에 옮기고, 사이트마다 다른 1~2페이지만 따로 맞췄습니다.</li>
+                  <li>이후 같은 구조로 만든 지텔프, 경찰대편입, 독한취업(마이패스를 바꾼 사이트)도 이 구조 위에서 작업해, 6곳 모두 반응형으로 운영하며 퇴사할 때까지 유지보수했습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>배운 점</dt>
+              <dd>한 사이트에서 먼저 확인하고 나머지에 옮기면, 문제가 생겨도 한 곳만 고치면 됩니다.</dd>
+            </div>
+          </dl>
+        </article>
+
+        <!-- 3. 대학 솔루션 -->
+        <article class="project reveal" aria-labelledby="p3-title">
+          <div class="project-top">
+            <div class="project-copy">
+              <p class="project-meta">마이패스 <span>2022.03 ~ 2023.03</span> <span>신규 구축</span></p>
+              <h3 id="p3-title">대학 콘텐츠 솔루션</h3>
+              <p class="project-summary">약 5개 대학이 각자의 주소와 메뉴로 쓰는 온라인 학습 솔루션을, 학생 화면부터 학교별 관리자까지 구현했습니다.</p>
+              <ul class="tag-list">
+                <li>HTML5/CSS3</li><li>jQuery</li><li>PHP</li><li>MySQL</li><li>Adobe XD</li>
+              </ul>
+            </div>
+            <figure class="project-shot">
+              <img src="../images/preview_solution.jpg" alt="대학 콘텐츠 솔루션의 학생용 메인 화면" loading="lazy">
+              <figcaption class="project-links project-links--note">로그인 후 쓰는 서비스라 화면 캡처로 대신합니다.</figcaption>
+            </figure>
+          </div>
+
+          <ol class="flow" aria-label="학교별 화면을 불러오는 흐름">
+            <li>학교 코드 주소로 접속</li><li>학교 코드 쿠키 저장</li><li>로그인 확인</li><li>DB에서 학교 메뉴 조회</li><li>학교별 화면 출력</li>
+          </ol>
+
+          <dl class="star">
+            <div class="star-row">
+              <dt>상황</dt>
+              <dd>대학마다 전용 주소와 재학생 계정을 주는 솔루션이라, 하나의 솔루션으로 여러 학교를 운영해야 했습니다. 학교 담당자는 학생들이 실제로 강의를 듣고 시험을 봤는지 확인할 화면이 필요했습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>역할</dt>
+              <dd>4인 팀(기획자, 사내 디자이너, 퍼블리셔, 본인)에서 기획서와 기획 흐름도, XD 시안을 받아 학교 코드 구조, 학생 화면, 학교별 관리자를 화면부터 PHP, MySQL까지 구현했습니다. 이후 추가한 학습왕 성적왕 카드는 디자이너가 없던 시기라 디자인까지 맡았습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>행동</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>학교 정보와 메뉴를 DB 테이블로 관리해, 학교가 늘어도 코드를 고치지 않고 등록만 하면 되게 했습니다.</li>
+                  <li>학교 코드가 붙은 주소로 들어오면 쿠키에 저장하고, 로그인을 확인한 뒤 그 학교의 메뉴를 불러왔습니다.</li>
+                  <li>관리자 등급을 나눠, 같은 화면에서 전체 관리자는 모든 학교를, 학교 관리자는 자기 학교만 보게 했습니다.</li>
+                  <li>학생별 학습 현황, 날짜별 기록 달력, 기간과 분류별 이용 통계, 엑셀 다운로드를 만들었습니다.</li>
+                  <li>학습왕 성적왕 순위를 자동으로 집계하고, 마감 때 명예의 전당에 자동 발표되게 했습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>결과</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>약 5개 대학을 하나의 솔루션으로, 학교마다 다른 주소와 메뉴로 운영했습니다.</li>
+                  <li>학교 담당자가 출석, 학습 시간, 응시 기록을 직접 확인하고 엑셀로 내려받을 수 있게 됐습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>배운 점</dt>
+              <dd>주소에 들어간 학교 코드 하나로 사이트 전체의 메뉴와 데이터가 바뀌는 구조를 직접 만들어 봤습니다.</dd>
+            </div>
+          </dl>
+        </article>
+
+        <!-- 4. 랜딩 27종 + AI -->
+        <article class="project reveal" aria-labelledby="p4-title">
+          <div class="project-top">
+            <div class="project-copy">
+              <p class="project-meta">티앤제이비즈 <span>2024.02 ~ 2026.09</span> <span>시안부터 구현까지</span></p>
+              <h3 id="p4-title">광고 랜딩페이지 27종과 AI 활용</h3>
+              <p class="project-summary">정책자금, 암보험, 상조 랜딩페이지 27종을 XD 시안부터 반응형 퍼블리싱, 신청 폼 검증까지 혼자 만들었습니다.</p>
+              <ul class="tag-list">
+                <li>HTML5/CSS3</li><li>JavaScript</li><li>jQuery</li><li>AOS.js</li><li>Slick.js</li><li>Adobe XD</li><li>Gemini</li>
+              </ul>
+            </div>
+            <figure class="project-shot project-shot--tall">
+              <img src="../musign/images/works/policy-03.jpg" alt="2026년 하반기 정책자금 랜딩페이지 모바일 화면" loading="lazy">
+              <figcaption class="project-links">
+                <a href="../tnjbiz/9111784864921/" target="_blank" rel="noopener">2026년 하반기 정책자금 랜딩 보기</a>
+              </figcaption>
+            </figure>
+          </div>
+
+          <dl class="star">
+            <div class="star-row">
+              <dt>상황</dt>
+              <dd>광고 캠페인이 생길 때마다 랜딩페이지가 필요했습니다. 공공 통계나 보장 내용처럼 글이 많아 지루하게 읽히기 쉬웠습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>역할</dt>
+              <dd>마케팅 부서가 준 레퍼런스와 방향을 바탕으로 XD 시안, 반응형 퍼블리싱, 인터랙션, 신청 폼 검증까지 혼자 맡았습니다.</dd>
+            </div>
+            <div class="star-row">
+              <dt>행동</dt>
+              <dd>
+                <ul class="dash-list">
+                  <li>reset, rem, 모달, 애니메이션 설정을 공통 틀로 만들어 새 캠페인마다 재사용했습니다.</li>
+                  <li>숫자 카운팅, 후기 슬라이더, 스크롤 모션, 하단 고정 접이식 신청 폼을 페이지 성격에 맞춰 넣었습니다.</li>
+                  <li>상조 랜딩은 연령대가 높은 고객층을 고려해 글씨를 크게 구성했습니다.</li>
+                  <li>후반에는 시안을 이미지로 Gemini에 넘겨 마크업 초안을 받고, 신청 폼 연결과 AI가 놓친 세부는 직접 고쳤습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>결과</dt>
+              <dd>처음에는 1종에 1주일 정도 걸렸는데, 후반에는 하루 만에 끝낸 적도 있습니다.</dd>
+            </div>
+          </dl>
+
+          <div class="ai-split">
+            <h4>AI가 한 일과 제가 한 일</h4>
+            <div class="ai-split-grid">
+              <div class="ai-col">
+                <span class="ai-label">AI</span>
+                <ul class="dash-list">
+                  <li>시안 이미지로 페이지 마크업 초안 만들기</li>
+                  <li>일반적인 수정 요청 처리</li>
+                </ul>
+              </div>
+              <div class="ai-col ai-col--me">
+                <span class="ai-label">직접</span>
+                <ul class="dash-list">
+                  <li>XD 시안 디자인</li>
+                  <li>신청 폼 연결(검증, 전송)</li>
+                  <li>말풍선 꼬리 위치와 크기, 색감, input 여백처럼 AI가 놓친 세부 수정</li>
+                  <li>기존 코드를 건드려야 할 때는 확인한 뒤 반영</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 연동 경험 -->
+    <section class="section section--soft" id="integrations" aria-labelledby="integrations-title">
+      <div class="section-inner">
+        <p class="eyebrow">연동 경험</p>
+        <h2 id="integrations-title">외부 서비스와 API를 붙여 본 작업입니다</h2>
+        <ul class="integration-list">
+          <li class="integration reveal">
+            <h3>토스페이먼츠</h3>
+            <p class="integration-meta">마이패스, 2022.07 ~ 2022.09</p>
+            <p>결제 대행사를 이니시스에서 토스페이먼츠로 바꾸고, 이전 결제 기록도 함께 보이게 했습니다.</p>
+          </li>
+          <li class="integration reveal">
+            <h3>퍼플북 알림톡</h3>
+            <p class="integration-meta">마이패스, 2022</p>
+            <p>관리자 페이지에서 승인된 템플릿에 값을 넣어 알림톡을 보내고, 실패하면 문자로 대체 발송되게 설정했습니다.</p>
+          </li>
+          <li class="integration reveal">
+            <h3>소셜 로그인 5곳</h3>
+            <p class="integration-meta">마이패스, 2022.07 ~ 2022.09</p>
+            <p>카카오, 네이버, 구글, 페이스북, 트위터 개발자 앱을 등록해 연결하고, 가입할 때 휴대폰 인증을 추가했습니다.</p>
+          </li>
+          <li class="integration reveal">
+            <h3>AWS S3 배너 업로드</h3>
+            <p class="integration-meta">마이패스, 2022.06 ~ 2022.08</p>
+            <p>AWS SDK for PHP로 관리자 배너를 S3에 올리게 하고, 6개 사이트에 적용했습니다.</p>
+          </li>
+          <li class="integration reveal">
+            <h3>행정구역 JSON, SMTP 메일</h3>
+            <p class="integration-meta">티앤제이비즈, 2026.04</p>
+            <p>fetch로 행정구역 JSON을 불러와 시/도, 구/군 선택을 연동하고, PHPMailer로 회사 메일 계정을 거쳐 신청 메일을 보냈습니다.</p>
+          </li>
+          <li class="integration reveal">
+            <h3>카카오맵 API, 문의 메일</h3>
+            <p class="integration-meta">티앤제이비즈, 2025.04 ~ 2025.05</p>
+            <p>홈페이지에 카카오맵을 넣고, 문의 메일 발송을 연결했습니다.</p>
+          </li>
+          <li class="integration reveal">
+            <h3>광고주 API 전송</h3>
+            <p class="integration-meta">티앤제이비즈, 2024.02 ~ 2026.09</p>
+            <p>PHP cURL로 신청 데이터를 광고주에게 보내고, 전송 내용과 결과를 로그 파일로 남겼습니다.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 그 밖의 작업 -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-inner">
+        <p class="eyebrow">그 밖의 작업</p>
+        <h2 id="more-title">새로 만든 작업도 있습니다</h2>
+        <div class="more-grid">
+          <article class="more-card reveal">
+            <img src="../images/preview_tnjbiz.png" alt="티앤제이비즈 홈페이지 메인 화면" loading="lazy">
+            <div class="more-body">
+              <p class="project-meta">티앤제이비즈 <span>2025.04 ~ 2025.05</span></p>
+              <h3>티앤제이비즈 홈페이지</h3>
+              <p>XD 시안을 만들고, 겹치는 부분을 PHP include로 묶어 사이트를 다시 구축했습니다.</p>
+              <a href="http://www.tnjbiz.co.kr/" target="_blank" rel="noopener">사이트 보기</a>
+            </div>
+          </article>
+          <article class="more-card reveal">
+            <img src="../images/bareunbiz_thumb.jpg" alt="바른비즈 정책자금 랜딩페이지 화면" loading="lazy">
+            <div class="more-body">
+              <p class="project-meta">티앤제이비즈 <span>2026.04</span></p>
+              <h3>바른비즈 정책자금 랜딩페이지</h3>
+              <p>Tailwind CSS v4로 만들고, 한글 이름 검증과 전화번호 다음 칸 자동 이동을 넣었습니다.</p>
+              <a href="https://bareunbiz.co.kr/basic" target="_blank" rel="noopener">사이트 보기</a>
+            </div>
+          </article>
+          <article class="more-card reveal">
+            <img src="../images/preview_mypage.png" alt="내 강의실 수강 기록 화면" loading="lazy">
+            <div class="more-body">
+              <p class="project-meta">마이패스 <span>2022.03 ~ 2022.09</span></p>
+              <h3>교육 사이트 6곳 내 강의실 개편</h3>
+              <p>메일과 문자로 보내던 수강확인증을, 기준을 통과하면 수강생이 직접 발급받게 바꿨습니다.</p>
+              <span class="more-note">로그인 후 쓰는 페이지</span>
+            </div>
+          </article>
+          <article class="more-card reveal">
+            <img src="../images/preview_mbti.png" alt="과일 MBTI 테스트 첫 화면" loading="lazy">
+            <div class="more-body">
+              <p class="project-meta">사이드 프로젝트 (4인) <span>2022.11 ~ 2022.12</span></p>
+              <h3>과일 MBTI 테스트</h3>
+              <p>프론트엔드를 맡아 Figma 시안으로 화면을 만들고, Git으로 커밋, 푸시하며 코드 리뷰를 주고받았습니다.</p>
+              <a href="https://fruitmbti.pages.dev/" target="_blank" rel="noopener">사이트 보기</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 연락처 -->
+    <section class="closing" id="contact" aria-labelledby="contact-title">
+      <div class="closing-inner">
+        <h2 id="contact-title">읽어 주셔서 감사합니다</h2>
+        <p>궁금한 점은 메일로 편하게 연락 주세요.</p>
+        <a class="solid-button" href="mailto:6hyein2013@gmail.com">6hyein2013@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <strong>육혜인</strong>
+      <p>E. 6hyein2013@gmail.com</p>
+      <p class="copyright">© 2026 Yook Hyein</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
