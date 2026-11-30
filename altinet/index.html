@@ -47,7 +47,7 @@
       <div class="stats-band" aria-label="작업 숫자로 보기">
         <div class="stats-inner">
           <div class="stat-item"><strong>6곳</strong><span>반응형으로 바꾼<br>교육 사이트</span></div>
-          <div class="stat-item"><strong>27종</strong><span>시안부터 만든<br>광고 랜딩페이지</span></div>
+          <div class="stat-item"><strong>27종</strong><span>반응형으로 만든<br>광고 랜딩페이지</span></div>
           <div class="stat-item"><strong>약 5개</strong><span>학교별 메뉴로 운영한<br>대학 솔루션</span></div>
           <div class="stat-item"><strong>1~2일 → 즉시</strong><span>모의고사<br>성적 산출</span></div>
         </div>
@@ -95,8 +95,8 @@
             <span class="skill-label">실무</span>
             <ul class="chip-list">
               <li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>jQuery</li><li>Ajax</li>
-              <li>반응형 (미디어쿼리, rem)</li><li>크로스브라우징</li><li>Tailwind CSS</li><li>Chart.js</li>
-              <li>Adobe XD</li><li>Photoshop</li><li>PHP (서버 연동)</li><li>MySQL</li>
+              <li>반응형 (미디어쿼리, rem)</li><li>크로스브라우징</li><li>웹 접근성 기본 원칙</li><li>Tailwind CSS</li><li>Chart.js</li>
+              <li>PHP (서버 연동)</li><li>MySQL</li><li>Adobe XD (시안 협업)</li>
               <li>생성형 AI (Gemini, ChatGPT, Claude)</li>
             </ul>
           </article>
@@ -179,7 +179,7 @@
             </div>
             <div class="star-row">
               <dt>배운 점</dt>
-              <dd>같은 기능을 두 곳에서 따로 짜면 충돌합니다. 이미 있는 기능을 다시 부르는 쪽이 안전했습니다.</dd>
+              <dd>기존 데이터를 살리면서 새것을 더하는 방향으로 DB를 구성하고(문제은행, 성적 테이블은 그대로 두고 임시 답안 테이블만 추가), 같은 기능은 새로 짜지 않고 기존 함수를 다시 불러 중복을 줄였습니다.</dd>
             </div>
           </dl>
         </article>
@@ -239,7 +239,7 @@
             </div>
             <div class="star-row">
               <dt>배운 점</dt>
-              <dd>한 사이트에서 먼저 확인하고 나머지에 옮기면, 문제가 생겨도 한 곳만 고치면 됩니다.</dd>
+              <dd>운영 중인 화면은 테스트 사이트와 IP 조건문으로 먼저 확인하고, 한 사이트에서 검증한 구조를 나머지 사이트에 옮기는 방식으로 작업해 여러 사이트를 멈추지 않고 바꿨습니다.</dd>
             </div>
           </dl>
         </article>
@@ -252,7 +252,7 @@
               <h3 id="p3-title">대학 콘텐츠 솔루션</h3>
               <p class="project-summary">약 5개 대학이 각자의 주소와 메뉴로 쓰는 온라인 학습 솔루션을, 학생 화면부터 학교별 관리자까지 구현했습니다.</p>
               <ul class="tag-list">
-                <li>HTML5/CSS3</li><li>jQuery</li><li>PHP</li><li>MySQL</li><li>Adobe XD</li>
+                <li>HTML5/CSS3</li><li>jQuery</li><li>반응형</li><li>PHP</li><li>MySQL</li><li>Adobe XD</li>
               </ul>
             </div>
             <figure class="project-shot">
@@ -272,13 +272,14 @@
             </div>
             <div class="star-row">
               <dt>역할</dt>
-              <dd>4인 팀(기획자, 사내 디자이너, 퍼블리셔, 본인)에서 기획서와 기획 흐름도, XD 시안을 받아 학교 코드 구조, 학생 화면, 학교별 관리자를 화면부터 PHP, MySQL까지 구현했습니다. 이후 추가한 학습왕 성적왕 카드는 디자이너가 없던 시기라 디자인까지 맡았습니다.</dd>
+              <dd>4인 팀(기획자, 사내 디자이너, 퍼블리셔, 본인)에서 기획서와 기획 흐름도, XD 시안을 받아 학교 코드 구조, 학생 화면, 학교별 관리자를 화면부터 PHP, MySQL까지 구현했습니다.</dd>
             </div>
             <div class="star-row">
               <dt>행동</dt>
               <dd>
                 <ul class="dash-list">
                   <li>학교 정보와 메뉴를 DB 테이블로 관리해, 학교가 늘어도 코드를 고치지 않고 등록만 하면 되게 했습니다.</li>
+                  <li>학생 화면은 PC와 모바일에서 모두 쓸 수 있게 반응형으로 만들었습니다.</li>
                   <li>학교 코드가 붙은 주소로 들어오면 쿠키에 저장하고, 로그인을 확인한 뒤 그 학교의 메뉴를 불러왔습니다.</li>
                   <li>관리자 등급을 나눠, 같은 화면에서 전체 관리자는 모든 학교를, 학교 관리자는 자기 학교만 보게 했습니다.</li>
                   <li>학생별 학습 현황, 날짜별 기록 달력, 기간과 분류별 이용 통계, 엑셀 다운로드를 만들었습니다.</li>
@@ -297,7 +298,7 @@
             </div>
             <div class="star-row">
               <dt>배운 점</dt>
-              <dd>주소에 들어간 학교 코드 하나로 사이트 전체의 메뉴와 데이터가 바뀌는 구조를 직접 만들어 봤습니다.</dd>
+              <dd>학교 정보와 메뉴를 코드가 아닌 DB로 관리하고, 학교 코드 하나로 메뉴와 데이터를 불러오는 구조로 작업해 학교가 늘어도 코드를 고치지 않게 했습니다.</dd>
             </div>
           </dl>
         </article>
@@ -306,11 +307,11 @@
         <article class="project reveal" aria-labelledby="p4-title">
           <div class="project-top">
             <div class="project-copy">
-              <p class="project-meta">티앤제이비즈 <span>2024.02 ~ 2026.09</span> <span>시안부터 구현까지</span></p>
+              <p class="project-meta">티앤제이비즈 <span>2024.02 ~ 2026.09</span> <span>구현과 AI 활용</span></p>
               <h3 id="p4-title">광고 랜딩페이지 27종과 AI 활용</h3>
-              <p class="project-summary">정책자금, 암보험, 상조 랜딩페이지 27종을 XD 시안부터 반응형 퍼블리싱, 신청 폼 검증까지 혼자 만들었습니다.</p>
+              <p class="project-summary">정책자금, 암보험, 상조 랜딩페이지 27종을 반응형 퍼블리싱부터 신청 폼 검증까지 혼자 만들고, 후반에는 AI로 개발 시간을 절반으로 줄였습니다.</p>
               <ul class="tag-list">
-                <li>HTML5/CSS3</li><li>JavaScript</li><li>jQuery</li><li>AOS.js</li><li>Slick.js</li><li>Adobe XD</li><li>Gemini</li>
+                <li>HTML5/CSS3</li><li>JavaScript</li><li>jQuery</li><li>반응형</li><li>AOS.js</li><li>Slick.js</li><li>Gemini</li>
               </ul>
             </div>
             <figure class="project-shot project-shot--tall">
@@ -328,7 +329,7 @@
             </div>
             <div class="star-row">
               <dt>역할</dt>
-              <dd>마케팅 부서가 준 레퍼런스와 방향을 바탕으로 XD 시안, 반응형 퍼블리싱, 인터랙션, 신청 폼 검증까지 혼자 맡았습니다.</dd>
+              <dd>마케팅 부서가 준 레퍼런스와 방향을 바탕으로 화면 구성, 반응형 퍼블리싱, 인터랙션, 신청 폼 검증까지 혼자 맡았습니다.</dd>
             </div>
             <div class="star-row">
               <dt>행동</dt>
@@ -343,7 +344,16 @@
             </div>
             <div class="star-row">
               <dt>결과</dt>
-              <dd>처음에는 1종에 1주일 정도 걸렸는데, 후반에는 하루 만에 끝낸 적도 있습니다.</dd>
+              <dd>
+                <ul class="dash-list">
+                  <li>공통 틀을 재사용해 새 캠페인이 들어와도 같은 구조에서 바로 만들 수 있었습니다.</li>
+                  <li>퍼블리싱과 개발만 보면 1종에 이틀 걸리던 작업을, 후반에는 AI로 마크업 초안을 받아 하루로 줄였습니다.</li>
+                </ul>
+              </dd>
+            </div>
+            <div class="star-row">
+              <dt>배운 점</dt>
+              <dd>자주 쓰는 설정은 공통 틀로 만들고 반복 작업은 AI에 맡기되, 쓰기 편한 세부는 화면에서 직접 확인하는 방식으로 작업해 제작 기간을 줄였습니다.</dd>
             </div>
           </dl>
 
@@ -360,7 +370,6 @@
               <div class="ai-col ai-col--me">
                 <span class="ai-label">직접</span>
                 <ul class="dash-list">
-                  <li>XD 시안 디자인</li>
                   <li>신청 폼 연결(검증, 전송)</li>
                   <li>말풍선 꼬리 위치와 크기, 색감, input 여백처럼 AI가 놓친 세부 수정</li>
                   <li>기존 코드를 건드려야 할 때는 확인한 뒤 반영</li>
@@ -428,7 +437,7 @@
             <div class="more-body">
               <p class="project-meta">티앤제이비즈 <span>2025.04 ~ 2025.05</span></p>
               <h3>티앤제이비즈 홈페이지</h3>
-              <p>XD 시안을 만들고, 겹치는 부분을 PHP include로 묶어 사이트를 다시 구축했습니다.</p>
+              <p>겹치는 부분을 PHP include 공통 템플릿으로 묶어 사이트를 다시 구축하고, 반응형으로 퍼블리싱했습니다.</p>
               <a href="http://www.tnjbiz.co.kr/" target="_blank" rel="noopener">사이트 보기</a>
             </div>
           </article>
