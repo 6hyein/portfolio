@@ -132,7 +132,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* 타이핑되는 핵심 문구: 타이핑 전에도 자리가 보이도록 밑줄 형광펜 */
 .type-phrase {
-  color: #c8ecff;
+  color: #ffff9a;
   background: linear-gradient(transparent 86%, rgba(127, 212, 242, 0.4) 86%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
