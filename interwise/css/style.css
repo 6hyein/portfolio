@@ -352,15 +352,15 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes lineUp { from { transform: translateY(110%); } to { transform: none; } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-.hero-title .line > span { animation: lineUp 1.1s cubic-bezier(.22, 1, .36, 1) both; }
-.hero-title .line:nth-child(1) > span { animation-delay: .15s; }
-.hero-title .line:nth-child(2) > span { animation-delay: .26s; }
-.hero-title .line:nth-child(3) > span { animation-delay: .37s; }
-.hero-eyebrow { animation: fadeUp 1s ease .05s both; }
-.hero-intro { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .6s both; }
-.hero-sub { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .7s both; }
-.hero .hero-actions { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .8s both; }
-.hero-stats { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .9s both; }
+.hero-title .line > span { animation: lineUp .6s cubic-bezier(.22, 1, .36, 1) both; }
+.hero-title .line:nth-child(1) > span { animation-delay: .1s; }
+.hero-title .line:nth-child(2) > span { animation-delay: .18s; }
+.hero-title .line:nth-child(3) > span { animation-delay: .26s; }
+.hero-eyebrow { animation: fadeUp .6s ease .05s both; }
+.hero-intro { animation: fadeUp .6s cubic-bezier(.22, 1, .36, 1) .35s both; }
+.hero-sub { animation: fadeUp .6s cubic-bezier(.22, 1, .36, 1) .42s both; }
+.hero .hero-actions { animation: fadeUp .6s cubic-bezier(.22, 1, .36, 1) .49s both; }
+.hero-stats { animation: fadeUp .6s cubic-bezier(.22, 1, .36, 1) .56s both; }
 
 /* 메뉴 롤 호버: 같은 글자를 아래에 하나 더 두고 위로 밀어 올린다 */
 .site-nav a.roll { display: block; height: 1.4em; line-height: 1.4; overflow: hidden; }
@@ -372,7 +372,7 @@ h1, h2, h3, h4, p { margin: 0; }
 /* 스크롤 등장: JS가 켜져 있을 때만 숨겼다가 보여준다 */
 html.js .reveal {
   opacity: 0; transform: translateY(36px);
-  transition: opacity 1s ease, transform 1.1s cubic-bezier(.22, 1, .36, 1);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
   transition-delay: var(--delay, 0s);
 }
 html.js .reveal.is-in { opacity: 1; transform: none; }
@@ -380,13 +380,136 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
 /* 숫자 오도미터 */
 .odo-cols { display: inline-flex; position: relative; }
 .odo-col { display: inline-block; height: 1em; overflow: hidden; }
-.odo-track { display: block; transition: transform 1.6s cubic-bezier(.22, 1, .36, 1); }
+.odo-track { display: block; transition: transform 1s cubic-bezier(.22, 1, .36, 1); }
 .odo-track > span { display: block; height: 1em; line-height: 1; text-align: center; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+
+/* =========================================================
+   PR 3: 3D 심볼, 고정 화면 전환, 배너 입체 효과, 기술 물방울
+   ========================================================= */
+
+/* ---------- 3D 심볼: 화면 위에 떠서 섹션마다 자리를 옮긴다 ---------- */
+.symbol-layer {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  mix-blend-mode: difference; overflow: hidden;
+}
+.symbol {
+  position: absolute; left: 0; top: 0;
+  width: clamp(160px, 22vw, 340px); aspect-ratio: 1 / 1;
+  margin: calc(clamp(160px, 22vw, 340px) / -2) 0 0 calc(clamp(160px, 22vw, 340px) / -2);
+  perspective: 900px; will-change: transform;
+  opacity: 0; transition: opacity .6s ease;
+}
+html.symbol-on .symbol { opacity: 1; }
+.symbol-spin { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.sym-core {
+  position: absolute; inset: 31%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, rgba(255, 255, 255, .85) 30%, rgba(255, 255, 255, .15) 70%, rgba(255, 255, 255, 0) 100%);
+  transform: translateZ(0);
+}
+.ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid #fff; transform-style: preserve-3d;
+}
+.ring-1 { animation: ringA 9s linear infinite; }
+.ring-2 { inset: 9%; border-width: 3px; animation: ringB 7s linear infinite; }
+.ring-3 { inset: 18%; border-style: dashed; animation: ringC 12s linear infinite; }
+@keyframes ringA { from { transform: rotateX(72deg) rotateZ(0deg); } to { transform: rotateX(72deg) rotateZ(360deg); } }
+@keyframes ringB { from { transform: rotateY(64deg) rotateX(0deg); } to { transform: rotateY(64deg) rotateX(360deg); } }
+@keyframes ringC { from { transform: rotateX(20deg) rotateY(0deg); } to { transform: rotateX(20deg) rotateY(360deg); } }
+
+/* ---------- 02 Process: 화면은 멈춰 있고 단계만 바뀐다 ---------- */
+.process-meter { display: none; }
+.process.is-pinned { padding: 0 var(--pad); }
+.process.is-pinned .process-pin { height: 420vh; }
+.process.is-pinned .process-stage {
+  position: sticky; top: 0; height: 100vh;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr;
+  gap: 0 clamp(32px, 5vw, 96px); align-items: center;
+  padding: calc(var(--header-h) + 32px) 0 48px;
+}
+.process.is-pinned .section-head { grid-column: 1 / -1; align-self: start; }
+.process.is-pinned .section-lead { margin-top: 0; align-self: center; }
+.process.is-pinned .process-meter { display: flex; align-items: center; gap: 16px; margin-top: 40px; }
+.process-count { font-family: var(--font-en); font-size: 15px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+.process-count b { font-size: 28px; }
+.process-bar { position: relative; flex: 1; height: 2px; background: var(--line); overflow: hidden; }
+.process-bar i { position: absolute; inset: 0; background: var(--fg); transform-origin: 0 50%; transform: scaleX(0); }
+.process.is-pinned .process-list { position: relative; margin: 0; height: min(52vh, 440px); display: block; }
+.process.is-pinned .process-list li {
+  position: absolute; inset: 0; padding: 0; border-top: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  opacity: 0; transform: translateY(60px) rotateX(-12deg); transform-origin: 50% 100%;
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+.process.is-pinned .process-list li.is-past { opacity: 0; transform: translateY(-60px) rotateX(12deg); }
+.process.is-pinned .process-list li.is-active { opacity: 1; transform: none; pointer-events: auto; }
+.process.is-pinned .step-num {
+  font-size: clamp(110px, 14vw, 220px); font-weight: 700; line-height: .85; letter-spacing: -.06em;
+  color: var(--fg); opacity: .08; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+}
+.process.is-pinned .process-list h3 { font-size: clamp(36px, 4vw, 64px); letter-spacing: -.045em; margin-top: 0; }
+.process.is-pinned .step-tool { margin-top: 10px; font-size: 17px; }
+.process.is-pinned .process-list p:not(.step-tool) { margin-top: 18px; max-width: 520px; font-size: clamp(17px, 1.4vw, 21px); }
+
+/* ---------- 03 Work: 제목은 고정, 번호만 바뀐다 ---------- */
+#work .section-head {
+  position: sticky; top: var(--header-h); z-index: 5;
+  background: var(--bg); padding-top: 16px;
+}
+.work-counter { font-size: 15px; font-weight: 600; color: var(--fg); letter-spacing: .04em; }
+
+/* ---------- 04 AI Visual: 원이 퍼지며 어두운 화면으로 전환, 배너는 입체로 ---------- */
+html.fx-on #visual { clip-path: circle(var(--reveal, 0%) at 100% 0%); }
+.visual-grid { perspective: 1200px; }
+html.js .visual-grid figure.reveal { transform: translateY(80px) translateZ(-160px) rotateX(18deg); }
+html.js .visual-grid figure.reveal.is-in { transform: none; }
+.tilt-card {
+  position: relative; display: block; border-radius: 14px;
+  transform-style: preserve-3d; will-change: transform;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s ease;
+}
+.tilt-card img { transform: translateZ(0); }
+.tilt-card.is-tilting { transition: transform .12s linear, box-shadow .3s ease; box-shadow: 0 40px 80px rgba(0, 0, 0, .55); }
+.tilt-glare {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 55%);
+  opacity: 0; transition: opacity .3s ease; mix-blend-mode: soft-light;
+}
+.tilt-card.is-tilting .tilt-glare { opacity: 1; }
+
+/* ---------- 07 Skills: 떠다니는 물방울 ---------- */
+.bubble-wrap { display: none; }
+#skills.bubbles-on .bubble-wrap { display: block; margin-top: 32px; }
+#skills.bubbles-on .skill-rows {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+.bubble-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; font-weight: 700; }
+.bubble-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.bubble-legend li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; }
+.bubble-legend .lv-work::before { background: var(--accent); }
+.bubble-legend .lv-project::before { background: var(--dark); }
+.bubble-legend .lv-study::before { border: 1.5px solid var(--dark); }
+.bubble-hint { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.bubble-field {
+  position: relative; height: clamp(460px, 48vw, 600px); margin-top: 20px;
+  border-radius: 28px; background: rgba(14, 15, 18, .03); overflow: hidden;
+}
+.bubble {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; text-align: center; font-weight: 700; line-height: 1.25; letter-spacing: -.02em;
+  padding: 10px; will-change: transform; user-select: none;
+  box-shadow: inset -8px -10px 20px rgba(0, 0, 0, .12), inset 8px 8px 18px rgba(255, 255, 255, .35);
+}
+.bubble.lv-work { background: radial-gradient(circle at 32% 28%, #8fb3ff, var(--accent) 60%); color: #fff; font-size: 15px; }
+.bubble.lv-project { background: radial-gradient(circle at 32% 28%, #4a4d55, var(--dark) 65%); color: var(--light); font-size: 14px; }
+.bubble.lv-study { background: rgba(255, 255, 255, .7); border: 1.5px solid var(--dark); color: var(--dark); font-size: 13.5px; box-shadow: inset 6px 6px 14px rgba(255, 255, 255, .9); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
