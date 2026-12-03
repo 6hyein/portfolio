@@ -31,22 +31,56 @@
     </nav>
   </header>
 
-  <!-- 스크롤과 마우스에 따라 화면을 오가는 3D 심볼 (꾸밈용) -->
+  <!-- 3D 😈 심볼 (꾸밈용): 섹션마다 자리를 옮기고, 밀려나도 제자리로 돌아온다 -->
   <div class="symbol-layer" aria-hidden="true">
+    <svg class="symbol-defs" width="0" height="0" focusable="false">
+      <defs>
+        <symbol id="devil-shape" viewBox="0 0 120 120">
+          <path d="M30 47C21 35 17 21 21 7c9 12 17 20 28 25z"/>
+          <path d="M90 47c9-12 13-26 9-40-9 12-17 20-28 25z"/>
+          <circle cx="60" cy="68" r="44"/>
+        </symbol>
+      </defs>
+    </svg>
     <div class="symbol">
-      <div class="symbol-spin">
-        <span class="sym-core"></span>
-        <span class="ring ring-1"></span>
-        <span class="ring ring-2"></span>
-        <span class="ring ring-3"></span>
+      <div class="devil">
+        <svg class="devil-face" viewBox="0 0 120 120" focusable="false">
+          <defs>
+            <radialGradient id="devil-skin" cx=".38" cy=".34" r=".78">
+              <stop offset="0" stop-color="#D2AEFF"/>
+              <stop offset=".45" stop-color="#9D5EF2"/>
+              <stop offset="1" stop-color="#5A21B4"/>
+            </radialGradient>
+            <linearGradient id="devil-horn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#E4CCFF"/>
+              <stop offset="1" stop-color="#7637D6"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#devil-horn)" d="M30 47C21 35 17 21 21 7c9 12 17 20 28 25z"/>
+          <path fill="url(#devil-horn)" d="M90 47c9-12 13-26 9-40-9 12-17 20-28 25z"/>
+          <circle fill="url(#devil-skin)" cx="60" cy="68" r="44"/>
+          <ellipse fill="#fff" opacity=".35" cx="43" cy="43" rx="13" ry="6.5" transform="rotate(-28 43 43)"/>
+          <path fill="none" stroke="#24093F" stroke-width="5" stroke-linecap="round" d="M34 51l18 8M86 51l-18 8"/>
+          <ellipse fill="#24093F" cx="46" cy="68" rx="5.5" ry="7.5"/>
+          <ellipse fill="#24093F" cx="74" cy="68" rx="5.5" ry="7.5"/>
+          <circle fill="#fff" cx="48" cy="65" r="1.7"/>
+          <circle fill="#fff" cx="76" cy="65" r="1.7"/>
+          <path fill="#24093F" d="M32 81q28 28 56 0-28 13-56 0z"/>
+        </svg>
       </div>
     </div>
   </div>
+
+  <!-- 첫 화면에서 마우스를 따라다니는 scroll down 표시 (꾸밈용) -->
+  <div class="cursor-label" aria-hidden="true"><span>scroll<br>down</span></div>
 
   <main id="main">
 
     <!-- 01 Hero -->
     <section class="hero theme-dark" id="top" aria-labelledby="hero-title" data-screen="01 Hero">
+      <div class="hero-pin">
+      <div class="hero-stage">
+      <div class="hero-main">
       <p class="hero-eyebrow">— Web Publisher, Since 2020</p>
       <h1 class="hero-title" id="hero-title">
         <span class="line"><span>Design.</span></span>
@@ -59,11 +93,15 @@
         <a class="pill pill--fill" href="#work">대표 작업 보기</a>
         <a class="pill" href="mailto:6hyein2013@gmail.com">이메일 보내기</a>
       </div>
+      </div>
       <ul class="hero-stats" aria-label="작업 숫자로 보기">
         <li><strong><span class="odo" data-value="27">27</span><small>종</small></strong><span>시안부터 만든<br>광고 랜딩페이지</span></li>
         <li><strong><span class="odo" data-value="6">6</span><small>곳</small></strong><span>반응형으로 바꾼<br>교육 사이트</span></li>
         <li><strong><span class="odo" data-value="148">148</span><small>개</small></strong><span>AI를 활용해 만든<br>유튜브 영상</span></li>
       </ul>
+      <p class="scroll-cue" aria-hidden="true"><span class="mouse"><i></i></span>scroll down</p>
+      </div>
+      </div>
     </section>
 
     <!-- 02 Process -->
@@ -110,7 +148,7 @@
         <li>
           <span class="step-num">05</span>
           <h3>배포</h3>
-          <p class="step-tool">FTP, 카페24, GitHub Pages</p>
+          <p class="step-tool">FTP, 카파24, GitHub Pages</p>
           <p>테스트 화면에서 확인한 뒤 운영 사이트에 올립니다.</p>
         </li>
       </ol>
@@ -119,210 +157,258 @@
     </section>
 
     <!-- 03 Work -->
-    <section class="section theme-light section--line" id="work" aria-labelledby="work-title" data-screen="03 Work">
+    <section class="section theme-light section--line work" id="work" aria-labelledby="work-title" data-screen="03 Work">
+      <div class="work-pin">
+      <div class="work-stage">
+      <div class="work-bg" aria-hidden="true">
+        <div class="marq marq-big"><span>Selected Work — </span><span>Selected Work — </span></div>
+        <div class="marq marq-titles"><span>광고 랜딩페이지 27종 / 병원 마케팅 랜딩페이지 / 티앤제이비즈 홈페이지 / 독한공무원 반응형 리뉴얼 / </span><span>광고 랜딩페이지 27종 / 병원 마케팅 랜딩페이지 / 티앤제이비즈 홈페이지 / 독한공무원 반응형 리뉴얼 / </span></div>
+        <div class="marq marq-skills"><span>Photoshop / Adobe XD / HTML5 / CSS3 / jQuery / rem / Gemini / AOS.js / Slick.js / PHP include / 카파24 / 크로스브라우징 / FTP / </span><span>Photoshop / Adobe XD / HTML5 / CSS3 / jQuery / rem / Gemini / AOS.js / Slick.js / PHP include / 카파24 / 크로스브라우징 / FTP / </span></div>
+      </div>
       <div class="section-head">
         <h2 class="section-title" id="work-title">Work</h2>
         <span class="section-num work-counter" aria-hidden="true">01 / 04</span>
       </div>
+      <p class="deck-hint" aria-hidden="true">스크롤하면 다음 작업으로, 카드에 마우스를 올리면 뒷면에 상세 내용이 나옵니다</p>
 
-      <ol class="work-list">
-
-        <!-- 1. 랜딩 27종과 AI -->
-        <li class="work-item">
-          <span class="work-num">01</span>
-          <article class="work-content" aria-labelledby="w1-title">
-            <p class="work-meta">티앤제이비즈 <span>2024.02 ~ 2026.09</span> <span>디자인, 퍼블리싱, AI 활용</span></p>
-            <h3 class="work-title" id="w1-title">광고 랜딩페이지 27종과 AI 활용</h3>
-            <p class="work-summary">정책자금, 암보험, 상조 랜딩페이지 27종을 시안부터 신청 폼까지 만들고, 후반에는 AI로 구현 시간을 줄였습니다.</p>
-            <ul class="tag-list">
-              <li>Photoshop</li><li>Adobe XD</li><li>HTML5/CSS3</li><li>jQuery</li><li>반응형 (rem)</li><li>Gemini</li>
-            </ul>
-
-            <div class="work-body">
-              <figure class="work-shot">
-                <img src="../musign/images/works/policy-01.jpg" alt="사업자 정책자금 랜딩페이지 화면" loading="lazy">
-              </figure>
-              <dl class="detail">
-                <div class="detail-row">
-                  <dt>역할</dt>
-                  <dd>디자인과 개발 전담. 마케팅 부서의 레퍼런스와 수정 요청을 받아 시안을 만들고, 퍼블리싱과 신청 폼 검증까지 맡았습니다.</dd>
+      <ol class="work-deck">
+        <li class="work-card">
+          <article class="card" aria-labelledby="w1-title">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <figure class="card-shot"><img src="../musign/images/works/policy-01.jpg" alt="사업자 정책자금 랜딩페이지 화면" loading="lazy"></figure>
+                <div class="card-text">
+                  <span class="work-num">01 / 04</span>
+                  <p class="work-meta">티앤제이비즈 <span>2024.02 ~ 2026.09</span> <span>디자인, 퍼블리싱, AI 활용</span></p>
+                  <h3 class="work-title" id="w1-title">광고 랜딩페이지 27종과 AI 활용</h3>
+                  <p class="work-summary">정책자금, 암보험, 상조 랜딩페이지 27종을 시안부터 신청 폼까지 만들고, 후반에는 AI로 구현 시간을 줄였습니다.</p>
+                  <ul class="tag-list">
+                    <li>Photoshop</li><li>Adobe XD</li><li>HTML5/CSS3</li><li>jQuery</li><li>반응형 (rem)</li><li>Gemini</li>
+                  </ul>
+                  <button class="card-flip" type="button" aria-expanded="false" aria-controls="w1-back">상세 보기</button>
                 </div>
-                <div class="detail-row">
-                  <dt>한 일</dt>
-                  <dd>
-                    <ul class="dash-list">
-                      <li>XD와 Photoshop으로 시안을 만들어 확인받고 바로 퍼블리싱했습니다.</li>
-                      <li>reset, rem 설정과 슬라이더, 스크롤 모션, 폼 검증 코드를 공통 틀로 묶어 캠페인마다 다시 썼습니다.</li>
-                      <li>숫자 카운팅, 후기 슬라이더, 하단 고정 접이식 신청 폼을 페이지 성격에 맞춰 넣었습니다.</li>
-                    </ul>
-                  </dd>
-                </div>
-                <div class="detail-row">
-                  <dt>결과</dt>
-                  <dd>
-                    <ul class="dash-list">
-                      <li>정책자금 13종, 암보험 10종, 상조 4종을 만들었습니다.</li>
-                      <li>손으로 코딩하면 이틀 걸리던 작업을 AI 초안으로 하루로 줄였습니다.</li>
-                      <li>아래 사업자 정책자금 랜딩은 시안부터 퍼블리싱까지 이틀(2026.08.04~08.05) 걸렸습니다.</li>
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <p class="work-link"><a href="../tnjbiz/9351789000033/" target="_blank" rel="noopener">사업자 정책자금 랜딩 보기 (AI 활용, 2026.08) →</a></p>
-
-            <div class="ai-split">
-              <h4 class="ai-split-title">사업자 정책자금 랜딩에서 AI가 한 일과 제가 한 일</h4>
-              <div class="ai-col">
-                <span class="ai-label">AI (Gemini)</span>
-                <ul class="dash-list">
-                  <li>시안 이미지를 보고 index.html, style.css 초안 작성</li>
-                  <li>헤더 고정, 숫자 카운팅, 번호 입력칸 자동 이동, 약관 팝업 스크립트</li>
-                </ul>
               </div>
-              <div class="ai-col ai-col--me">
-                <span class="ai-label">직접</span>
-                <ul class="dash-list">
-                  <li>공통 파일(reset.css, rem.css)과 중단점(812px)을 먼저 정해 AI에 지시</li>
-                  <li>시안과 대조해 빠진 섹션을 찾아 다시 요청</li>
-                  <li>멀티스텝 폼을 단일 폼으로 바꾸고, 전송 경로와 hidden 값을 연결</li>
-                  <li>AI 스크립트가 폼을 잘못 찾던 문제를 발견해 수정</li>
-                  <li>PC 히어로 배치와 인물 이미지 위치를 화면을 보며 조정</li>
-                </ul>
+              <div class="card-face card-back" id="w1-back">
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>역할</dt>
+                    <dd>디자인과 개발 전담. 마케팅 부서의 레퍼런스와 수정 요청을 받아 시안을 만들고, 퍼블리싱과 신청 폼 검증까지 맡았습니다.</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>한 일</dt>
+                    <dd>
+                      <ul class="dash-list">
+                        <li>XD와 Photoshop으로 시안을 만들어 확인받고 바로 퍼블리싱했습니다.</li>
+                        <li>reset, rem 설정과 슬라이더, 스크롤 모션, 폼 검증 코드를 공통 틀로 묶어 캠페인마다 다시 썼습니다.</li>
+                        <li>숫자 카운팅, 후기 슬라이더, 하단 고정 접이식 신청 폼을 페이지 성격에 맞춰 넣었습니다.</li>
+                      </ul>
+                    </dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>결과</dt>
+                    <dd>
+                      <ul class="dash-list">
+                        <li>정책자금 13종, 암보험 10종, 상조 4종을 만들었습니다.</li>
+                        <li>손으로 코딩하면 이틀 걸리던 작업을 AI 초안으로 하루로 줄였습니다.</li>
+                        <li>사업자 정책자금 랜딩은 시안부터 퍼블리싱까지 이틀(2026.08.04~08.05) 걸렸습니다.</li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+                </div>
+                <div class="back-col">
+                <div class="ai-split">
+                  <h4 class="ai-split-title">사업자 정책자금 랜딩에서 AI가 한 일과 제가 한 일</h4>
+                  <div class="ai-col">
+                    <span class="ai-label">AI (Gemini)</span>
+                    <ul class="dash-list">
+                      <li>시안 이미지를 보고 index.html, style.css 초안 작성</li>
+                      <li>헤더 고정, 숫자 카운팅, 번호 입력칸 자동 이동, 약관 팝업 스크립트</li>
+                    </ul>
+                  </div>
+                  <div class="ai-col ai-col--me">
+                    <span class="ai-label">직접</span>
+                    <ul class="dash-list">
+                      <li>공통 파일(reset.css, rem.css)과 중단점(812px)을 먼저 정해 AI에 지시</li>
+                      <li>시안과 대조해 빠진 섹션을 찾아 다시 요청</li>
+                      <li>멀티스텝 폼을 단일 폼으로 바꾸고, 전송 경로와 hidden 값을 연결</li>
+                      <li>AI 스크립트가 폼을 잘못 찾던 문제를 발견해 수정</li>
+                      <li>PC 히어로 배치와 인물 이미지 위치를 화면을 보며 조정</li>
+                    </ul>
+                  </div>
+                </div>
+                <p class="work-link"><a href="../tnjbiz/9351789000033/" target="_blank" rel="noopener">사업자 정책자금 랜딩 보기 (AI 활용, 2026.08) →</a></p>
+                </div>
+                <button class="card-flip card-flip--back" type="button">앞면 보기</button>
               </div>
             </div>
           </article>
         </li>
 
-        <!-- 2. 병원 마케팅 랜딩 -->
-        <li class="work-item">
-          <span class="work-num">02</span>
-          <article class="work-content" aria-labelledby="w2-title">
-            <p class="work-meta">티앤제이비즈 <span>2024.04 ~ 2024.05</span> <span>퍼블리싱</span></p>
-            <h3 class="work-title" id="w2-title">병원 마케팅 랜딩페이지</h3>
-            <p class="work-summary">사내 디자이너의 시안을 받아, 병뚜껑이 튕겨 나가며 탄산이 터지는 인트로를 영상 없이 CSS로 구현했습니다.</p>
-            <ul class="tag-list">
-              <li>HTML5/CSS3</li><li>jQuery</li><li>CSS 트랜지션</li><li>모바일 우선</li><li>AOS.js</li><li>Slick.js</li>
-            </ul>
-
-            <div class="work-body">
-              <figure class="work-shot">
-                <img src="../images/preview_tnjad.png" alt="병원 마케팅 랜딩페이지 첫 화면" loading="lazy">
-              </figure>
-              <dl class="detail">
-                <div class="detail-row">
-                  <dt>역할</dt>
-                  <dd>사내 디자이너 1명의 시안을 받아 인터랙션 퍼블리싱과 신청 폼을 맡았습니다.</dd>
+        <li class="work-card">
+          <article class="card" aria-labelledby="w2-title">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <figure class="card-shot"><img src="../images/preview_tnjad.png" alt="병원 마케팅 랜딩페이지 첫 화면" loading="lazy"></figure>
+                <div class="card-text">
+                  <span class="work-num">02 / 04</span>
+                  <p class="work-meta">티앤제이비즈 <span>2024.04 ~ 2024.05</span> <span>퍼블리싱</span></p>
+                  <h3 class="work-title" id="w2-title">병원 마케팅 랜딩페이지</h3>
+                  <p class="work-summary">사내 디자이너의 시안을 받아, 병뚜껑이 튕겨 나가며 탄산이 터지는 인트로를 영상 없이 CSS로 구현했습니다.</p>
+                  <ul class="tag-list">
+                    <li>HTML5/CSS3</li><li>jQuery</li><li>CSS 트랜지션</li><li>모바일 우선</li><li>AOS.js</li><li>Slick.js</li>
+                  </ul>
+                  <button class="card-flip" type="button" aria-expanded="false" aria-controls="w2-back">상세 보기</button>
                 </div>
-                <div class="detail-row">
-                  <dt>한 일</dt>
-                  <dd>
-                    <ul class="dash-list">
-                      <li>시작 상태 클래스를 300ms 뒤에 지워 병뚜껑, 물줄기, 얼음 이미지가 한 번에 움직이게 했습니다.</li>
-                      <li>광고 유입 대부분이 모바일이라 본문을 모바일 기준으로 만들고, PC에서는 오른쪽 여백에 공식 채널 링크를 두었습니다.</li>
-                      <li>숫자 카운팅, 형광펜 밑줄, 하단 고정 접이식 폼을 넣고 신청 값을 DB에 저장했습니다.</li>
-                    </ul>
-                  </dd>
+              </div>
+              <div class="card-face card-back" id="w2-back">
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>역할</dt>
+                    <dd>사내 디자이너 1명의 시안을 받아 인터랙션 퍼블리싱과 신청 폼을 맡았습니다.</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>한 일</dt>
+                    <dd>
+                      <ul class="dash-list">
+                        <li>시작 상태 클래스를 300ms 뒤에 지워 병뚜껑, 물줄기, 얼음 이미지가 한 번에 움직이게 했습니다.</li>
+                        <li>광고 유입 대부분이 모바일이라 본문을 모바일 기준으로 만들고, PC에서는 오른쪽 여백에 공식 채널 링크를 두었습니다.</li>
+                        <li>숫자 카운팅, 형광펜 밑줄, 하단 고정 접이식 폼을 넣고 신청 값을 DB에 저장했습니다.</li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
                 </div>
-                <div class="detail-row">
-                  <dt>결과</dt>
-                  <dd>시안에 담긴 모션을 약 2주 만에 그대로 옮겼고, 영상 파일 없이 가볍게 만들었습니다.</dd>
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>결과</dt>
+                    <dd>시안에 담긴 모션을 약 2주 만에 그대로 옮겼고, 영상 파일 없이 가볍게 만들었습니다.</dd>
+                  </div>
+                </dl>
+                <p class="work-link"><a href="https://tnjbiz1.mycafe24.com/intro/6811772779117/" target="_blank" rel="noopener">병원 마케팅 랜딩 보기 →</a></p>
                 </div>
-              </dl>
+                <button class="card-flip card-flip--back" type="button">앞면 보기</button>
+              </div>
             </div>
-            <p class="work-link"><a href="https://tnjbiz1.mycafe24.com/intro/6811772779117/" target="_blank" rel="noopener">병원 마케팅 랜딩 보기 →</a></p>
           </article>
         </li>
 
-        <!-- 3. 티앤제이비즈 홈페이지 -->
-        <li class="work-item">
-          <span class="work-num">03</span>
-          <article class="work-content" aria-labelledby="w3-title">
-            <p class="work-meta">티앤제이비즈 <span>2025.04 ~ 2025.05</span> <span>디자인, 퍼블리싱, PHP</span></p>
-            <h3 class="work-title" id="w3-title">티앤제이비즈 홈페이지 디자인과 재구축</h3>
-            <p class="work-summary">호스팅 계약이 끝나 회사 사이트를 새로 올려야 했고, 회사소개서와 시안 디자인부터 오픈까지 혼자 맡았습니다.</p>
-            <ul class="tag-list">
-              <li>Adobe XD</li><li>Photoshop</li><li>HTML5/CSS3</li><li>jQuery</li><li>PHP include</li><li>카페24</li>
-            </ul>
-
-            <div class="work-body">
-              <figure class="work-shot">
-                <img src="../images/preview_tnjbiz.png" alt="티앤제이비즈 홈페이지 메인 화면" loading="lazy">
-              </figure>
-              <dl class="detail">
-                <div class="detail-row">
-                  <dt>역할</dt>
-                  <dd>회사소개서 20쪽과 웹 시안 2종 디자인, PHP 구조, 반응형 퍼블리싱, 호스팅까지 혼자 맡았습니다.</dd>
+        <li class="work-card">
+          <article class="card" aria-labelledby="w3-title">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <figure class="card-shot"><img src="../images/preview_tnjbiz.png" alt="티앤제이비즈 홈페이지 메인 화면" loading="lazy"></figure>
+                <div class="card-text">
+                  <span class="work-num">03 / 04</span>
+                  <p class="work-meta">티앤제이비즈 <span>2025.04 ~ 2025.05</span> <span>디자인, 퍼블리싱, PHP</span></p>
+                  <h3 class="work-title" id="w3-title">티앤제이비즈 홈페이지 디자인과 재구축</h3>
+                  <p class="work-summary">호스팅 계약이 끝나 회사 사이트를 새로 올려야 했고, 회사소개서와 시안 디자인부터 오픈까지 혼자 맡았습니다.</p>
+                  <ul class="tag-list">
+                    <li>Adobe XD</li><li>Photoshop</li><li>HTML5/CSS3</li><li>jQuery</li><li>PHP include</li><li>카파24</li>
+                  </ul>
+                  <button class="card-flip" type="button" aria-expanded="false" aria-controls="w3-back">상세 보기</button>
                 </div>
-                <div class="detail-row">
-                  <dt>한 일</dt>
-                  <dd>
-                    <ul class="dash-list">
-                      <li>회사소개서와 색, 슬로건을 맞춘 시안에, 요청받은 새 스타일 시안 1종을 더해 비교할 수 있게 했습니다.</li>
-                      <li>헤더와 푸터를 PHP include로 나누고, CSS와 JS를 페이지별 파일로 나눠 새로 작성했습니다.</li>
-                      <li>문의 메일(AJAX), 연락처 입력 검증, 카카오맵 마커를 넣었습니다.</li>
-                      <li>카페24 호스팅과 도메인을 다시 연결하고 SSL을 적용했습니다.</li>
-                    </ul>
-                  </dd>
+              </div>
+              <div class="card-face card-back" id="w3-back">
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>역할</dt>
+                    <dd>회사소개서 20쪽과 웹 시안 2종 디자인, PHP 구조, 반응형 퍼블리싱, 호스팅까지 혼자 맡았습니다.</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>한 일</dt>
+                    <dd>
+                      <ul class="dash-list">
+                        <li>회사소개서와 색, 슬로건을 맞춘 시안에, 요청받은 새 스타일 시안 1종을 더해 비교할 수 있게 했습니다.</li>
+                        <li>헤더와 푸터를 PHP include로 나누고, CSS와 JS를 페이지별 파일로 나눠 새로 작성했습니다.</li>
+                        <li>문의 메일(AJAX), 연락처 입력 검증, 카카오맵 마커를 넣었습니다.</li>
+                        <li>카파24 호스팅과 도메인을 다시 연결하고 SSL을 적용했습니다.</li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
                 </div>
-                <div class="detail-row">
-                  <dt>결과</dt>
-                  <dd>약 1개월(2025.04.23~05.27) 만에 오픈했고, 다음 담당자가 파일 역할을 바로 찾을 수 있는 구조로 넘겼습니다.</dd>
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>결과</dt>
+                    <dd>약 1개월(2025.04.23~05.27) 만에 오픈했고, 다음 담당자가 파일 역할을 바로 찾을 수 있는 구조로 넘겼습니다.</dd>
+                  </div>
+                </dl>
+                <p class="work-link"><a href="http://www.tnjbiz.co.kr/" target="_blank" rel="noopener">티앤제이비즈 홈페이지 보기 →</a></p>
                 </div>
-              </dl>
+                <button class="card-flip card-flip--back" type="button">앞면 보기</button>
+              </div>
             </div>
-            <p class="work-link"><a href="http://www.tnjbiz.co.kr/" target="_blank" rel="noopener">티앤제이비즈 홈페이지 보기 →</a></p>
           </article>
         </li>
 
-        <!-- 4. 독한공무원 반응형 -->
-        <li class="work-item">
-          <span class="work-num">04</span>
-          <article class="work-content" aria-labelledby="w4-title">
-            <p class="work-meta">마이패스 <span>2021.02 ~ 2021.06</span> <span>반응형, 검수</span></p>
-            <h3 class="work-title" id="w4-title">독한공무원 반응형 리뉴얼과 교육 사이트 6곳 확장</h3>
-            <p class="work-summary">1200px 고정 폭 PC 사이트를 운영을 멈추지 않고 반응형으로 바꾸고, 같은 구조의 사이트로 넓혔습니다.</p>
-            <ul class="tag-list">
-              <li>HTML5/CSS3</li><li>jQuery</li><li>반응형 (rem)</li><li>크로스브라우징</li><li>PHP</li><li>FTP</li>
-            </ul>
-
-            <div class="work-body">
-              <figure class="work-shot">
-                <img src="../images/preview_main.png" alt="독한공무원 메인 화면을 PC와 모바일에서 본 모습" loading="lazy">
-              </figure>
-              <dl class="detail">
-                <div class="detail-row">
-                  <dt>역할</dt>
-                  <dd>외부 디자이너의 시안을 받아 화면 전체와 CI 보드 뷰 파일의 PHP 작업을 맡았습니다.</dd>
+        <li class="work-card">
+          <article class="card" aria-labelledby="w4-title">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <figure class="card-shot"><img src="../images/preview_main.png" alt="독한공무원 메인 화면을 PC와 모바일에서 본 모습" loading="lazy"></figure>
+                <div class="card-text">
+                  <span class="work-num">04 / 04</span>
+                  <p class="work-meta">마이패스 <span>2021.02 ~ 2021.06</span> <span>반응형, 검수</span></p>
+                  <h3 class="work-title" id="w4-title">독한공무원 반응형 리뉴얼과 교육 사이트 6곳 확장</h3>
+                  <p class="work-summary">1200px 고정 폭 PC 사이트를 운영을 멈추지 않고 반응형으로 바꾸고, 같은 구조의 사이트로 넓혔습니다.</p>
+                  <ul class="tag-list">
+                    <li>HTML5/CSS3</li><li>jQuery</li><li>반응형 (rem)</li><li>크로스브라우징</li><li>PHP</li><li>FTP</li>
+                  </ul>
+                  <button class="card-flip" type="button" aria-expanded="false" aria-controls="w4-back">상세 보기</button>
                 </div>
-                <div class="detail-row">
-                  <dt>한 일</dt>
-                  <dd>
-                    <ul class="dash-list">
-                      <li>메인을 2주 만에 반응형으로 바꾸고, 교수진, 교수님 홈, 수강후기, Q&amp;A를 운영 중에 차례로 바꿨습니다.</li>
-                      <li>PC 표와 모바일 목록을 같은 마크업에서 미디어쿼리로 바꿔, 같은 데이터를 두 번 불러오지 않게 했습니다.</li>
-                      <li>IE와 삼성 인터넷 사용자가 많아 Flexbox를 쓰고, 두 브라우저에서 따로 확인했습니다.</li>
-                      <li>큰 수정은 테스트 사이트를 거쳐 FTP로 올리고, 급한 수정은 제 IP에서만 새 코드가 보이게 확인한 뒤 반영했습니다.</li>
-                    </ul>
-                  </dd>
+              </div>
+              <div class="card-face card-back" id="w4-back">
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>역할</dt>
+                    <dd>외부 디자이너의 시안을 받아 화면 전체와 CI 보드 뷰 파일의 PHP 작업을 맡았습니다.</dd>
+                  </div>
+                  <div class="detail-row">
+                    <dt>한 일</dt>
+                    <dd>
+                      <ul class="dash-list">
+                        <li>메인을 2주 만에 반응형으로 바꾸고, 교수진, 교수님 홈, 수강후기, Q&amp;A를 운영 중에 차례로 바꿨습니다.</li>
+                        <li>PC 표와 모바일 목록을 같은 마크업에서 미디어쿼리로 바꿔, 같은 데이터를 두 번 불러오지 않게 했습니다.</li>
+                        <li>IE와 삼성 인터넷 사용자가 많아 Flexbox를 쓰고, 두 브라우저에서 따로 확인했습니다.</li>
+                        <li>큰 수정은 테스트 사이트를 거쳐 FTP로 올리고, 급한 수정은 제 IP에서만 새 코드가 보이게 확인한 뒤 반영했습니다.</li>
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
                 </div>
-                <div class="detail-row">
-                  <dt>결과</dt>
-                  <dd>같은 구조를 다른 사이트에 옮겨 6곳 모두 반응형으로 운영했고, 퇴사할 때까지 유지보수했습니다.</dd>
+                <div class="back-col">
+                <dl class="detail">
+                  <div class="detail-row">
+                    <dt>결과</dt>
+                    <dd>같은 구조를 다른 사이트에 옮겨 6곳 모두 반응형으로 운영했고, 퇴사할 때까지 유지보수했습니다.</dd>
+                  </div>
+                </dl>
+                <p class="work-link"><a href="https://www.dokgong.com/" target="_blank" rel="noopener">독한공무원 사이트 보기 →</a></p>
                 </div>
-              </dl>
+                <button class="card-flip card-flip--back" type="button">앞면 보기</button>
+              </div>
             </div>
-            <p class="work-link"><a href="https://www.dokgong.com/" target="_blank" rel="noopener">독한공무원 사이트 보기 →</a></p>
           </article>
         </li>
       </ol>
+      </div>
+      </div>
     </section>
 
     <!-- 04 AI Visual -->
-    <section class="section theme-dark" id="visual" aria-labelledby="visual-title" data-screen="04 AI Visual">
+    <section class="section theme-dark visual" id="visual" aria-labelledby="visual-title" data-screen="04 AI Visual">
+      <div class="visual-pin">
+      <div class="visual-stage">
       <div class="section-head">
         <h2 class="section-title" id="visual-title">AI Visual</h2>
-        <span class="section-num">(07)</span>
+        <span class="section-num visual-counter">(07)</span>
       </div>
       <div class="section-lead">
         <p class="lead-en">Generated by AI. Composed by hand.</p>
@@ -357,6 +443,8 @@
           <img src="../images/banner/241027_4.webp" alt="암보험 광고 배너. 수술비, 입원비, 치료비, 생활비 네 장면을 나눠 보여준다." loading="lazy">
           <figcaption><b>암보험 4분할 배너</b><span>2024.10</span>AI 이미지 4장을 하나의 메시지로 묶어 배치했습니다.</figcaption>
         </figure>
+      </div>
+      </div>
       </div>
     </section>
 
@@ -434,7 +522,7 @@
           <span class="ai-label">제가 정한 것</span>
           <ul class="dash-list">
             <li>설명 문구를 지원 공고에 맞게 다시 다듬도록 요청</li>
-            <li>카페24는 기술에 남김</li>
+            <li>카파24는 기술에 남김</li>
             <li>http 주소라도 링크는 걸어 두기로 결정</li>
           </ul>
         </div>
@@ -453,10 +541,13 @@
         <span class="section-num">(03)</span>
       </div>
       <div class="bubble-wrap" aria-hidden="true">
-        <ul class="bubble-legend">
-          <li class="lv-work">실무</li><li class="lv-project">프로젝트</li><li class="lv-study">학습</li>
-        </ul>
-        <p class="bubble-hint">마우스를 가까이 가져가 보세요</p>
+        <div class="bubble-bar">
+          <ul class="bubble-legend">
+            <li class="lv-work">실무</li><li class="lv-project">프로젝트</li><li class="lv-study">학습</li>
+          </ul>
+          <p class="bubble-hint">공을 잡아 끌었다 놓으면 튕겨 나갑니다</p>
+          <button class="bubble-reset" type="button" tabindex="-1">다시 정렬</button>
+        </div>
         <div class="bubble-field"></div>
       </div>
       <div class="skill-rows">
@@ -465,7 +556,7 @@
           <ul class="tag-list">
             <li>HTML5</li><li>CSS3 (반응형, rem)</li><li>JavaScript</li><li>jQuery</li><li>PHP</li>
             <li>Photoshop</li><li>Illustrator</li><li>Adobe XD</li>
-            <li>Gemini</li><li>ChatGPT 이미지 생성</li><li>FTP</li><li>카페24 호스팅, 도메인 연결</li>
+            <li>Gemini</li><li>ChatGPT 이미지 생성</li><li>FTP</li><li>카파24 호스팅, 도메인 연결</li>
           </ul>
         </div>
         <div class="skill-row" data-level="project">
