@@ -17,7 +17,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); overflow-x: clip; }
 
 body {
   margin: 0;
@@ -467,6 +467,8 @@ html.symbol-on .symbol { opacity: 1; }
 
 /* ---------- 04 AI Visual: 원이 퍼지며 어두운 화면으로 전환, 배너는 입체로 ---------- */
 html.fx-on #visual { clip-path: circle(var(--reveal, 0%) at 100% 0%); }
+/* 배너가 뒤로 눕혀진 상태(translateZ, rotateX)에서 오른쪽 끝 배너가 화면 밖으로 퍼져 가로 스크롤이 생겨 섹션 안에서 잘라 줌 */
+#visual { overflow: hidden; overflow: clip; }
 .visual-grid { perspective: 1200px; }
 html.js .visual-grid figure.reveal { transform: translateY(80px) translateZ(-160px) rotateX(18deg); }
 html.js .visual-grid figure.reveal.is-in { transform: none; }
