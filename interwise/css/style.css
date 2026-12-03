@@ -249,6 +249,8 @@ h1, h2, h3, h4, p { margin: 0; }
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 48px);
 }
 .video-card { padding-top: 22px; border-top: 1px solid var(--line); }
+.video-frame { position: relative; aspect-ratio: 16 / 9; margin-bottom: 22px; border-radius: 16px; overflow: hidden; background: var(--soft); }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video-count { font-size: 14px; font-weight: 600; color: var(--muted); }
 .video-card h3 { margin-top: 6px; font-family: var(--font-en); font-size: clamp(30px, 3.2vw, 52px); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
 .video-card .tag-list { margin-bottom: 20px; }
@@ -467,7 +469,7 @@ html.symbol-on .symbol { opacity: 1; }
 .devil-face { transform: translateZ(15px); }
 
 /* ---------- 01 첫 화면: 오른쪽 숫자, scroll down ---------- */
-.scroll-cue, .cursor-label { display: none; }
+.scroll-cue, .cursor { display: none; }
 .hero.is-pinned { display: block; min-height: 0; padding: 0; }
 .hero.is-pinned .hero-pin { display: block; height: 250vh; }
 .hero.is-pinned .hero-stage {
@@ -499,14 +501,49 @@ html.symbol-on .symbol { opacity: 1; }
 .mouse { position: relative; width: 24px; height: 38px; border: 2px solid currentColor; border-radius: 14px; }
 .mouse i { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: wheel 1.6s ease-in-out infinite; }
 @keyframes wheel { 0% { opacity: 0; transform: translateY(-3px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(10px); } }
-html.cursor-on .cursor-label {
-  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
-  width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  background: var(--light); color: var(--dark);
-  font-family: var(--font-en); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: .1em; text-transform: uppercase;
-  transform: translate3d(-200px, -200px, 0) scale(0); will-change: transform;
+/* 마우스를 따라다니는 원: Scroll(어두운 유리 원 + 파란 점이 내려감), View(흰 물방울) */
+html.cursor-on .cursor { display: block; position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }
+html.cursor-on .hero.is-pinned .hero-stage, html.cursor-on .work.is-deck .work-stage { cursor: none; }
+html.cursor-on .work.is-deck .work-stage a, html.cursor-on .work.is-deck .work-stage button { cursor: pointer; }
+.cursor__ball {
+  position: absolute; top: -46px; left: -46px; width: 92px; height: 92px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(14, 15, 18, .8); box-shadow: 0 8px 24px rgba(14, 15, 18, .25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  transform: scale(0); transition: transform .6s cubic-bezier(.19, 1, .22, 1), background .4s, box-shadow .4s;
 }
+.cursor.is-on .cursor__ball { transform: scale(1); }
+.cursor__ball::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid transparent;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); mask-composite: exclude;
+}
+/* 파란 점이 지나가는 길 */
+.cursor__wheel { position: relative; width: 2px; height: 20px; border-radius: 2px; background: rgba(244, 244, 242, .22); }
+.cursor__wheel i {
+  position: absolute; top: 0; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px rgba(61, 123, 255, .8);
+  animation: cursor-wheel 1.4s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+@keyframes cursor-wheel {
+  0% { transform: translateY(-4px); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(16px); opacity: 1; }
+  100% { transform: translateY(18px); opacity: 0; }
+}
+.cursor__text { position: relative; font-family: var(--font-en); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--light); }
+/* View: 카드 위. 물방울처럼 커졌다 줄고, 숨 쉬듯 커졌다 작아진다 */
+.cursor.is-view .cursor__ball {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .94) 0 20%, rgba(255, 255, 255, .6) 44%, rgba(255, 255, 255, .18) 74%, rgba(255, 255, 255, .05) 100%);
+  box-shadow: inset 0 -6px 14px rgba(255, 255, 255, .35), 0 10px 26px rgba(14, 15, 18, .18);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  animation: cursor-drop .75s cubic-bezier(.22, 1.4, .36, 1) both, cursor-breathe 1.4s .75s ease-in-out infinite;
+}
+.cursor.is-view .cursor__wheel { display: none; }
+.cursor.is-view .cursor__text { color: var(--dark); font-size: 13px; font-weight: 800; letter-spacing: .18em; }
+@keyframes cursor-drop { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes cursor-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
 /* ---------- 03 Work: 카드 덱 ---------- */
 .work.is-deck .work-pin { position: relative; }
@@ -539,6 +576,7 @@ html.cursor-on .cursor-label {
   will-change: transform, opacity;
 }
 .work.is-deck .work-card:not(.is-current) { pointer-events: none; }
+.card { cursor: pointer; }
 .work.is-deck .card { height: 100%; }
 .work.is-deck .card-inner {
   position: relative; height: 100%; border: 0; border-radius: 0; overflow: visible; background: none;
@@ -649,9 +687,19 @@ html.fx-on #visual { clip-path: circle(var(--reveal, 0%) at 100% 0%); }
   box-shadow: inset -8px -10px 20px rgba(0, 0, 0, .12), inset 8px 8px 18px rgba(255, 255, 255, .35);
 }
 .bubble.is-drag { cursor: grabbing; z-index: 2; }
-.bubble.lv-work { background: radial-gradient(circle at 32% 28%, #8fb3ff, var(--accent) 60%); color: #fff; font-size: 14.5px; }
-.bubble.lv-project { background: radial-gradient(circle at 32% 28%, #4a4d55, var(--dark) 65%); color: var(--light); font-size: 14px; }
-.bubble.lv-study { background: rgba(255, 255, 255, .75); border: 1.5px solid var(--dark); color: var(--dark); font-size: 13.5px; box-shadow: inset 6px 6px 14px rgba(255, 255, 255, .9); }
+.bubble { font-size: calc(var(--fs, 14px) * var(--k, 1)); padding: calc(10px * var(--k, 1)); }
+/* 줄 제목(실무, 프로젝트, 학습)도 공처럼 끌고 튕길 수 있다 */
+.bubble.bubble-title {
+  background: none; box-shadow: none; border: 0; padding: 0; color: var(--fg);
+  font-size: calc(24px * var(--k, 1)); font-weight: 800; letter-spacing: -.03em; gap: 8px;
+}
+.bubble-title::before { content: ""; flex: none; width: .5em; height: .5em; border-radius: 50%; }
+.bubble-title.t-work::before { background: var(--accent); }
+.bubble-title.t-project::before { background: var(--dark); }
+.bubble-title.t-study::before { border: 1.5px solid var(--dark); }
+.bubble.lv-work { background: radial-gradient(circle at 32% 28%, #8fb3ff, var(--accent) 60%); color: #fff; --fs: 14.5px; }
+.bubble.lv-project { background: radial-gradient(circle at 32% 28%, #4a4d55, var(--dark) 65%); color: var(--light); --fs: 14px; }
+.bubble.lv-study { background: rgba(255, 255, 255, .75); border: 1.5px solid var(--dark); color: var(--dark); --fs: 13.5px; box-shadow: inset 6px 6px 14px rgba(255, 255, 255, .9); }
 
 @media (max-width: 899px) {
   .symbol-layer { display: none; }
