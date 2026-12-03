@@ -108,7 +108,7 @@ h1, h2, h3, h4, p { margin: 0; }
   padding-bottom: 20px; border-bottom: 1px solid var(--line);
 }
 .section-title {
-  font-family: var(--font-en); font-size: clamp(42px, 6vw, 100px); font-weight: 600;
+  font-family: var(--font-en); font-size: clamp(42px, min(6vw, 10vh), 100px); font-weight: 600;
   letter-spacing: -.035em; line-height: 1.08;
 }
 .section-num { font-family: var(--font-en); font-size: 13px; color: var(--muted); }
@@ -154,6 +154,7 @@ h1, h2, h3, h4, p { margin: 0; }
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: calc(var(--header-h) + 48px) var(--pad) clamp(32px, 4vw, 56px);
 }
+.hero-pin, .hero-stage { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
 .hero-eyebrow { font-family: var(--font-en); font-size: 13px; font-weight: 500; letter-spacing: .04em; color: var(--muted); }
 .hero-title {
   margin-top: 20px;
@@ -193,27 +194,26 @@ h1, h2, h3, h4, p { margin: 0; }
 .step-tool { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--accent); }
 .process-list p:not(.step-tool) { margin-top: 10px; font-size: 15.5px; line-height: 1.75; color: var(--muted); }
 
-/* ---------- 03 Work ---------- */
-.work-list { list-style: none; margin: 0; padding: 0; }
-.work-item {
-  display: grid; grid-template-columns: clamp(40px, 4.6vw, 76px) minmax(0, 1fr);
-  gap: 8px clamp(20px, 3vw, 56px);
-  padding: clamp(48px, 6vw, 88px) 0; border-bottom: 1px solid var(--line);
+/* ---------- 03 Work: 기본은 카드 앞면과 뒷면을 위아래로 이어서 보여 준다 ---------- */
+.work-bg, .deck-hint, .card-flip { display: none; }
+.work-deck { list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; display: grid; gap: 32px; }
+.card-inner { border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: #fff; }
+.card-shot { margin: 0; }
+.card-shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; background: var(--soft); }
+.card-text { padding: clamp(24px, 3vw, 40px); }
+.work-num { font-family: var(--font-en); font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.work-meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.work-title { margin-top: 10px; font-size: clamp(26px, 2.6vw, 42px); font-weight: 700; letter-spacing: -.045em; line-height: 1.22; }
+.work-summary { margin-top: 14px; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.7; }
+.card-back {
+  --fg: var(--light); --bg: var(--dark); --muted: rgba(244, 244, 242, .66);
+  --line: rgba(244, 244, 242, .16); --soft: rgba(244, 244, 242, .08);
+  display: grid; gap: 28px; padding: clamp(24px, 3vw, 40px);
+  background: var(--dark); color: var(--light); font-size: 15px; line-height: 1.7;
 }
-.work-num { padding-top: .4em; font-family: var(--font-en); font-size: clamp(14px, 1.1vw, 17px); font-weight: 600; letter-spacing: .04em; }
-.work-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
-.work-title { margin-top: 10px; font-size: clamp(28px, 3.4vw, 56px); font-weight: 700; letter-spacing: -.045em; line-height: 1.22; }
-.work-summary { margin-top: 16px; max-width: 860px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.7; }
-
-.work-body {
-  margin-top: clamp(28px, 3vw, 44px);
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 64px); align-items: start;
-}
-.work-shot { margin: 0; }
-.work-shot img {
-  width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--soft);
-}
+.card-back .ai-split { margin-top: 0; }
+.card-back .ai-col { padding: 18px; }
+.card-back .work-link { margin-top: 20px; }
 .detail { margin: 0; }
 .detail-row { padding: 16px 0; border-top: 1px solid var(--line); }
 .detail-row:first-child { border-top: 0; padding-top: 0; }
@@ -311,6 +311,13 @@ h1, h2, h3, h4, p { margin: 0; }
   .process-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+@media (min-width: 900px) {
+  .card-front { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .card-shot { position: relative; min-height: 360px; }
+  .card-shot img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+  .card-back { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 899px) {
   .menu-toggle { display: flex; }
   /* JS가 켜져 있을 때만 메뉴를 접는다. JS가 꺼져 있으면 메뉴가 펼쳐진 채 보인다 */
@@ -325,8 +332,7 @@ h1, h2, h3, h4, p { margin: 0; }
   html:not(.js) .site-nav { flex-wrap: wrap; }
   .site-nav a { font-size: 20px; }
 
-  .work-item { grid-template-columns: 1fr; }
-  .work-body, .ai-split, .decision, .video-grid { grid-template-columns: 1fr; }
+  .ai-split, .decision, .video-grid { grid-template-columns: 1fr; }
   .skill-row, .career-row { grid-template-columns: 1fr; }
   .career-period { grid-row: auto; }
 }
@@ -390,38 +396,9 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
 
 
 /* =========================================================
-   PR 3: 3D 심볼, 고정 화면 전환, 배너 입체 효과, 기술 물방울
+   PR 3: Process 고정 화면 전환
+   (3D 심볼, 배너 입체, 물방울은 PR 4 블록으로 옮김)
    ========================================================= */
-
-/* ---------- 3D 심볼: 화면 위에 떠서 섹션마다 자리를 옮긴다 ---------- */
-.symbol-layer {
-  position: fixed; inset: 0; z-index: 40; pointer-events: none;
-  mix-blend-mode: difference; overflow: hidden;
-}
-.symbol {
-  position: absolute; left: 0; top: 0;
-  width: clamp(160px, 22vw, 340px); aspect-ratio: 1 / 1;
-  margin: calc(clamp(160px, 22vw, 340px) / -2) 0 0 calc(clamp(160px, 22vw, 340px) / -2);
-  perspective: 900px; will-change: transform;
-  opacity: 0; transition: opacity .6s ease;
-}
-html.symbol-on .symbol { opacity: 1; }
-.symbol-spin { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.sym-core {
-  position: absolute; inset: 31%; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 0%, rgba(255, 255, 255, .85) 30%, rgba(255, 255, 255, .15) 70%, rgba(255, 255, 255, 0) 100%);
-  transform: translateZ(0);
-}
-.ring {
-  position: absolute; inset: 0; border-radius: 50%;
-  border: 2px solid #fff; transform-style: preserve-3d;
-}
-.ring-1 { animation: ringA 9s linear infinite; }
-.ring-2 { inset: 9%; border-width: 3px; animation: ringB 7s linear infinite; }
-.ring-3 { inset: 18%; border-style: dashed; animation: ringC 12s linear infinite; }
-@keyframes ringA { from { transform: rotateX(72deg) rotateZ(0deg); } to { transform: rotateX(72deg) rotateZ(360deg); } }
-@keyframes ringB { from { transform: rotateY(64deg) rotateX(0deg); } to { transform: rotateY(64deg) rotateX(360deg); } }
-@keyframes ringC { from { transform: rotateX(20deg) rotateY(0deg); } to { transform: rotateX(20deg) rotateY(360deg); } }
 
 /* ---------- 02 Process: 화면은 멈춰 있고 단계만 바뀐다 ---------- */
 .process-meter { display: none; }
@@ -458,20 +435,172 @@ html.symbol-on .symbol { opacity: 1; }
 .process.is-pinned .step-tool { margin-top: 10px; font-size: 17px; }
 .process.is-pinned .process-list p:not(.step-tool) { margin-top: 18px; max-width: 520px; font-size: clamp(17px, 1.4vw, 21px); }
 
-/* ---------- 03 Work: 제목은 고정, 번호만 바뀐다 ---------- */
-#work .section-head {
-  position: sticky; top: var(--header-h); z-index: 5;
-  background: var(--bg); padding-top: 16px;
-}
-.work-counter { font-size: 15px; font-weight: 600; color: var(--fg); letter-spacing: .04em; }
+/* =========================================================
+   PR 4: 한 화면씩 보는 구성(PC), 3D 😈 심볼, 첫 화면 숫자,
+   Work 카드 뒤집기, AI Visual 가로 이동, Skills 공 던지기
+   ========================================================= */
 
-/* ---------- 04 AI Visual: 원이 퍼지며 어두운 화면으로 전환, 배너는 입체로 ---------- */
+/* ---------- PC: 섹션마다 한 화면 ---------- */
+@media (min-width: 900px) and (min-height: 600px) {
+  .section, .contact {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: calc(var(--header-h) + 40px); padding-bottom: 56px;
+  }
+}
+/* 고정 화면을 쓰는 섹션은 안쪽 무대가 한 화면을 맡는다 */
+.process.is-pinned, .work.is-deck, .visual.is-flow { display: block; min-height: 0; padding-top: 0; padding-bottom: 0; }
+
+/* ---------- 3D 😈 심볼 ---------- */
+.symbol-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.symbol-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.symbol {
+  position: absolute; left: 0; top: 0;
+  width: clamp(150px, 17vw, 260px); aspect-ratio: 1 / 1;
+  margin: calc(clamp(150px, 17vw, 260px) / -2) 0 0 calc(clamp(150px, 17vw, 260px) / -2);
+  perspective: 800px; will-change: transform;
+  opacity: 0; transition: opacity .6s ease;
+}
+html.symbol-on .symbol { opacity: 1; }
+.devil { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.devil-layer, .devil-face { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.devil-face { transform: translateZ(15px); }
+
+/* ---------- 01 첫 화면: 오른쪽 숫자, scroll down ---------- */
+.scroll-cue, .cursor-label { display: none; }
+.hero.is-pinned { display: block; min-height: 0; padding: 0; }
+.hero.is-pinned .hero-pin { display: block; height: 250vh; }
+.hero.is-pinned .hero-stage {
+  position: sticky; top: 0; height: 100vh;
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); align-items: end; gap: 40px;
+  padding: calc(var(--header-h) + 40px) var(--pad) clamp(40px, 6vh, 72px);
+  cursor: none;
+}
+.hero.is-pinned .hero-stage a, .hero.is-pinned .hero-stage button { cursor: pointer; }
+.hero.is-pinned .hero-title { font-size: clamp(56px, min(9vw, 15vh), 160px); }
+.hero.is-pinned .hero-stats {
+  margin: 0; padding: 0; border: 0; animation: none;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 3vh; text-align: right;
+}
+.hero.is-pinned .hero-stats li {
+  opacity: 0; transform: translateY(50px);
+  transition: opacity .6s ease, transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+.hero.is-pinned .hero-stats li.is-on { opacity: 1; transform: none; }
+.hero.is-pinned .hero-stats strong { font-size: clamp(64px, min(8vw, 14vh), 150px); }
+.hero.is-pinned .hero-stats li > span { margin-top: 8px; }
+.hero.is-pinned .scroll-cue {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-family: var(--font-en); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  transition: opacity .4s;
+}
+.hero.is-pinned.is-scrolled .scroll-cue { opacity: 0; }
+.mouse { position: relative; width: 24px; height: 38px; border: 2px solid currentColor; border-radius: 14px; }
+.mouse i { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: wheel 1.6s ease-in-out infinite; }
+@keyframes wheel { 0% { opacity: 0; transform: translateY(-3px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(10px); } }
+html.cursor-on .cursor-label {
+  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
+  width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--light); color: var(--dark);
+  font-family: var(--font-en); font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: .1em; text-transform: uppercase;
+  transform: translate3d(-200px, -200px, 0) scale(0); will-change: transform;
+}
+
+/* ---------- 03 Work: 카드 덱 ---------- */
+.work.is-deck .work-pin { position: relative; }
+.work.is-deck .work-stage {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column;
+  padding: calc(var(--header-h) + 28px) 0 32px;
+}
+.work.is-deck .work-bg {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1);
+  display: flex; flex-direction: column; justify-content: center; gap: 2vh;
+  overflow: hidden; pointer-events: none; z-index: 0; user-select: none;
+}
+.marq { display: flex; width: max-content; white-space: nowrap; animation: marq 48s linear infinite; }
+.marq span { padding-right: .4em; }
+@keyframes marq { to { transform: translateX(-50%); } }
+.marq-titles { order: 1; font-size: 4.4vh; font-weight: 700; letter-spacing: -.03em; opacity: .12; animation-duration: 70s; }
+.marq-big {
+  order: 2; font-family: var(--font-en); font-size: 26vh; font-weight: 700; line-height: 1; letter-spacing: -.05em;
+  text-transform: uppercase; opacity: .07; animation-duration: 36s;
+}
+.marq-skills { order: 3; font-family: var(--font-en); font-size: 3.6vh; font-weight: 600; opacity: .12; animation-duration: 56s; animation-direction: reverse; }
+.work.is-deck .section-head, .work.is-deck .deck-hint, .work.is-deck .work-deck { position: relative; z-index: 1; }
+.work.is-deck .section-head { border-bottom: 0; padding-bottom: 0; }
+.work.is-deck .deck-hint { display: block; margin-top: 4px; font-size: 14.5px; color: var(--muted); }
+.work.is-deck .work-deck { flex: 1; display: block; margin: 2vh 0 0; perspective: 1800px; }
+.work.is-deck .work-card {
+  position: absolute; left: 50%; top: 50%;
+  width: min(76vw, 1100px); height: min(66vh, 620px);
+  will-change: transform, opacity;
+}
+.work.is-deck .work-card:not(.is-current) { pointer-events: none; }
+.work.is-deck .card { height: 100%; }
+.work.is-deck .card-inner {
+  position: relative; height: 100%; border: 0; border-radius: 0; overflow: visible; background: none;
+  transform-style: preserve-3d; transition: transform .8s cubic-bezier(.22, 1, .36, 1);
+}
+.work.is-deck .card.is-flipped .card-inner { transform: rotateY(180deg); }
+@media (hover: hover) {
+  .work.is-deck .work-card.is-current .card:hover .card-inner { transform: rotateY(180deg); }
+}
+.work.is-deck .card-face {
+  position: absolute; inset: 0; border-radius: 26px; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 30px 70px rgba(14, 15, 18, .16), 0 0 0 1px rgba(14, 15, 18, .06);
+  opacity: var(--o, 1); /* 카드(li)에 opacity를 주면 3D가 납작해져 앞뒷면이 겹쳐 보여 면마다 준다 */
+}
+.work.is-deck .card-front { background: #fff; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.work.is-deck .card-shot { min-height: 0; }
+.work.is-deck .card-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 3vw, 48px); overflow: hidden; }
+.work.is-deck .card-back { transform: rotateY(180deg); align-content: start; align-content: safe center; overflow-y: auto; font-size: 14.5px; }
+.work:not(.is-deck) .work-counter { display: none; }
+.work.is-deck .card-back .detail-row { padding: 12px 0; }
+.work.is-deck .card-back .detail-row:first-child { padding-top: 0; }
+.work.is-deck .card-flip {
+  display: inline-flex; align-self: flex-start; align-items: center; margin-top: 22px; height: 40px; padding: 0 18px;
+  border: 1.5px solid currentColor; border-radius: 999px; background: none; color: inherit;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.work.is-deck .card-flip--back { position: absolute; right: 24px; bottom: 20px; margin: 0; height: 36px; font-size: 13px; }
+@media (hover: hover) { .work.is-deck .card-flip--back { display: none; } }
+/* 높이가 낮은 화면: 카드를 키우고 뒷면 글자를 조금 줄인다 */
+@media (max-height: 800px) {
+  .work.is-deck .deck-hint { display: none; }
+  .work.is-deck .work-card { height: 72vh; }
+  .work.is-deck .card-back { font-size: 13.5px; line-height: 1.6; padding: 24px 28px; gap: 24px; }
+  .work.is-deck .card-back .detail-row { padding: 8px 0; }
+  .work.is-deck .card-back .ai-col { padding: 14px; }
+}
+
+/* ---------- 04 AI Visual: 원형 전환, 카드가 왼쪽으로 흐르고 가운데가 커진다 ---------- */
 html.fx-on #visual { clip-path: circle(var(--reveal, 0%) at 100% 0%); }
-/* 배너가 뒤로 눕혀진 상태(translateZ, rotateX)에서 오른쪽 끝 배너가 화면 밖으로 퍼져 가로 스크롤이 생겨 섹션 안에서 잘라 줌 */
+/* 넘치는 카드가 가로 스크롤을 만들지 않게 섹션 안에서 자른다 (PR #42) */
 #visual { overflow: hidden; overflow: clip; }
-.visual-grid { perspective: 1200px; }
-html.js .visual-grid figure.reveal { transform: translateY(80px) translateZ(-160px) rotateX(18deg); }
-html.js .visual-grid figure.reveal.is-in { transform: none; }
+.visual.is-flow .visual-stage {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column;
+  padding: calc(var(--header-h) + 28px) 0 28px;
+}
+.visual.is-flow .section-lead { margin-top: 2vh; }
+.visual.is-flow .lead-ko { font-size: clamp(20px, min(2.2vw, 3.6vh), 34px); }
+.visual.is-flow .visual-grid { position: relative; flex: 1; display: block; margin: 0; }
+.visual.is-flow .visual-grid figure {
+  position: absolute; left: 50%; top: 72%;
+  width: clamp(180px, min(19vw, 24vh), 320px);
+  will-change: transform, opacity;
+}
+.cf-media { display: block; transform-origin: 50% 100%; will-change: transform; }
+.visual.is-flow .visual-grid figcaption {
+  position: absolute; left: 50%; top: 100%; width: 150%; margin-top: 18px;
+  transform: translateX(-50%); text-align: center;
+  opacity: 0; transition: opacity .3s ease;
+}
+.visual.is-flow .visual-grid figure.is-center figcaption { opacity: 1; }
 .tilt-card {
   position: relative; display: block; border-radius: 14px;
   transform-style: preserve-3d; will-change: transform;
@@ -486,32 +615,47 @@ html.js .visual-grid figure.reveal.is-in { transform: none; }
 }
 .tilt-card.is-tilting .tilt-glare { opacity: 1; }
 
-/* ---------- 07 Skills: 떠다니는 물방울 ---------- */
+/* 고정 화면에서는 JS가 위치를 정하므로 스크롤 등장 효과를 끈다 */
+.work.is-deck .work-card.reveal, .visual.is-flow .visual-grid figure.reveal { opacity: 1; transform: none; transition: none; }
+
+/* ---------- 07 Skills: 정렬된 공, 잡아서 던지기 ---------- */
 .bubble-wrap { display: none; }
-#skills.bubbles-on .bubble-wrap { display: block; margin-top: 32px; }
+#skills.bubbles-on .bubble-wrap { display: block; margin-top: 28px; }
 #skills.bubbles-on .skill-rows {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
 }
+.bubble-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 .bubble-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; font-weight: 700; }
 .bubble-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .bubble-legend li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; }
 .bubble-legend .lv-work::before { background: var(--accent); }
 .bubble-legend .lv-project::before { background: var(--dark); }
 .bubble-legend .lv-study::before { border: 1.5px solid var(--dark); }
-.bubble-hint { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.bubble-hint { font-size: 14.5px; color: var(--muted); }
+.bubble-reset {
+  margin-left: auto; height: 40px; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 999px;
+  background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: background .25s, color .25s;
+}
+.bubble-reset:hover { background: var(--fg); color: var(--bg); }
 .bubble-field {
-  position: relative; height: clamp(460px, 48vw, 600px); margin-top: 20px;
-  border-radius: 28px; background: rgba(14, 15, 18, .03); overflow: hidden;
+  position: relative; height: clamp(380px, 56vh, 600px); margin-top: 18px;
+  border-radius: 28px; background: rgba(14, 15, 18, .035); overflow: hidden;
 }
 .bubble {
   position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center;
   border-radius: 50%; text-align: center; font-weight: 700; line-height: 1.25; letter-spacing: -.02em;
-  padding: 10px; will-change: transform; user-select: none;
+  padding: 10px; will-change: transform; user-select: none; touch-action: none; cursor: grab;
   box-shadow: inset -8px -10px 20px rgba(0, 0, 0, .12), inset 8px 8px 18px rgba(255, 255, 255, .35);
 }
-.bubble.lv-work { background: radial-gradient(circle at 32% 28%, #8fb3ff, var(--accent) 60%); color: #fff; font-size: 15px; }
+.bubble.is-drag { cursor: grabbing; z-index: 2; }
+.bubble.lv-work { background: radial-gradient(circle at 32% 28%, #8fb3ff, var(--accent) 60%); color: #fff; font-size: 14.5px; }
 .bubble.lv-project { background: radial-gradient(circle at 32% 28%, #4a4d55, var(--dark) 65%); color: var(--light); font-size: 14px; }
-.bubble.lv-study { background: rgba(255, 255, 255, .7); border: 1.5px solid var(--dark); color: var(--dark); font-size: 13.5px; box-shadow: inset 6px 6px 14px rgba(255, 255, 255, .9); }
+.bubble.lv-study { background: rgba(255, 255, 255, .75); border: 1.5px solid var(--dark); color: var(--dark); font-size: 13.5px; box-shadow: inset 6px 6px 14px rgba(255, 255, 255, .9); }
+
+@media (max-width: 899px) {
+  .symbol-layer { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
