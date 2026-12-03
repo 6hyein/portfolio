@@ -6,7 +6,7 @@
    - AI Visual (PC): 원이 퍼지며 전환, 스크롤하면 배너가 왼쪽으로 흐르고 가운데 배너가 커진다
    - Skills (PC): 정렬된 공을 잡아 끌었다 놓으면 튕겨 나간다
    - 3D 😈 심볼 (PC): 섹션마다 자리를 옮기고, 밀려나도 스프링처럼 제자리로 돌아온다
-   움직임 줄이기 설정을 켜 사용자에게는 모션 없이 최종 상태만 보여준다. */
+   움직임 줄이기 설정을 켠 사용자에게는 모션 없이 최종 상태만 보여준다. */
 (function () {
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wide = window.matchMedia('(min-width: 900px)');
@@ -157,7 +157,7 @@
     mouse.px = e.clientX; mouse.py = e.clientY; mouse.target = e.target;
   }, { passive: true });
 
-  // 고정 화면 구간에서 지금 어디쓤인지 0~1로 돌려준다
+  // 고정 화면 구간에서 지금 어디쯤인지 0~1로 돌려준다
   function progress(pin) {
     var r = pin.getBoundingClientRect();
     return clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
