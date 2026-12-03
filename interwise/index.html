@@ -71,8 +71,12 @@
     </div>
   </div>
 
-  <!-- 첫 화면에서 마우스를 따라다니는 scroll down 표시 (꾸밈용) -->
-  <div class="cursor-label" aria-hidden="true"><span>scroll<br>down</span></div>
+  <!-- 마우스를 따라다니는 원 (꾸밈용, PC)
+       - Scroll: 어두운 원 안에서 파란 점이 위에서 아래로 내려가며 스크롤을 알려 준다 (첫 화면, Work 카드 밖)
+       - View: Work 카드 위에서는 흰 물방울 원으로 바뀌어 눌러 보라고 알려 준다 -->
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor__ball"><span class="cursor__wheel"><i></i></span><span class="cursor__text">scroll</span></span>
+  </div>
 
   <main id="main">
 
@@ -169,7 +173,7 @@
         <h2 class="section-title" id="work-title">Work</h2>
         <span class="section-num work-counter" aria-hidden="true">01 / 04</span>
       </div>
-      <p class="deck-hint" aria-hidden="true">스크롤하면 다음 작업으로, 카드에 마우스를 올리면 뒷면에 상세 내용이 나옵니다</p>
+      <p class="deck-hint" aria-hidden="true">스크롤하면 다음 작업으로, 카드에 마우스를 올리면 뒷면에 상세 내용이 나오고, 누르면 사이트가 열립니다</p>
 
       <ol class="work-deck">
         <li class="work-card">
@@ -460,6 +464,9 @@
       </div>
       <div class="video-grid">
         <article class="video-card" aria-labelledby="v1-title">
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/sPQxnUNeoks?rel=0" title="Mystic Bites 영상: 2026년 병오년 붉은 말의 기운" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
           <p class="video-count">영상 106개</p>
           <h3 id="v1-title">Mystic Bites</h3>
           <ul class="tag-list">
@@ -471,7 +478,7 @@
             <li>직접 촬영한 영상에는 AI로 자막을 붙였고, 편집은 Premiere Pro로 했습니다.</li>
           </ul>
           <div class="prompt-box">
-            <p class="prompt-title">프롬프트 구조 예시: 2026 붉은 말의 해</p>
+            <p class="prompt-title">위 영상의 프롬프트 구조: 2026 붉은 말의 해</p>
             <dl>
               <div><dt>시작 장면</dt><dd>눈 덮인 산 위, 불꽃 날개를 단 붉은 말이 하늘로 불을 뿜습니다.</dd></div>
               <div><dt>동작 흐름</dt><dd>마지막 큰 불길이 화면을 채운 뒤 빛이 걷히며 '2026' 불꽃 윤곽이 남습니다.</dd></div>
@@ -481,6 +488,9 @@
           <p class="work-link"><a href="https://www.youtube.com/@mysticbites_1" target="_blank" rel="noopener">Mystic Bites 채널 보기 →</a></p>
         </article>
         <article class="video-card" aria-labelledby="v2-title">
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/j1-MeXlhqSQ?rel=0" title="슬립스낵 영상: 인간 중심의 안경을 벗는 법, 포스트 휴머니즘" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
           <p class="video-count">영상 42개</p>
           <h3 id="v2-title">슬립스낵</h3>
           <ul class="tag-list">
@@ -500,7 +510,7 @@
     <section class="section theme-light" id="this-site" aria-labelledby="site-title" data-screen="06 This site">
       <div class="section-head">
         <h2 class="section-title" id="site-title">This site</h2>
-        <span class="section-num">(28)</span>
+        <span class="section-num">(PR)</span>
       </div>
       <div class="section-lead">
         <p class="lead-en">Built with Claude Code. Reviewed by me.</p>
@@ -510,27 +520,27 @@
         <li>요청</li><li>브랜치</li><li>PR과 확인 항목</li><li>제 결정 코멘트</li><li>머지</li><li>GitHub Pages 배포</li>
       </ol>
       <div class="decision">
-        <h3 class="decision-title">예시: 이전 포트폴리오 PR #10</h3>
+        <h3 class="decision-title">예시: 이 사이트 PR #43</h3>
         <div class="ai-col">
           <span class="ai-label">AI가 짚은 것</span>
           <ul class="dash-list">
-            <li>한경비즈 링크가 열리지 않는 원인이 사이트가 아니라 https 인증서 만료라는 것을 찾음</li>
-            <li>설명 문구, 기술 태그, http 링크를 둘지 확인 항목으로 남김</li>
+            <li>심볼, 카드 속도, 배너 크기, 공 튕김 등 확인할 항목 7개를 PR에 남김</li>
+            <li>고정 화면 구간이 있어 휠 한 번에 한 섹션씩 넘기는 스냅을 넣으면 스크롤이 끊긴다는 점을 알림</li>
           </ul>
         </div>
         <div class="ai-col ai-col--me">
           <span class="ai-label">제가 정한 것</span>
           <ul class="dash-list">
-            <li>설명 문구를 지원 공고에 맞게 다시 다듬도록 요청</li>
-            <li>카페24는 기술에 남김</li>
-            <li>http 주소라도 링크는 걸어 두기로 결정</li>
+            <li>스냅은 넣지 않기로 결정</li>
+            <li>Work 카드를 누르면 사이트로 이동하고, 카드 밖에서는 scroll down 표시</li>
+            <li>영상은 페이지에서 바로 재생, 기술 공은 실무, 프로젝트, 학습 3줄로 정렬</li>
           </ul>
         </div>
       </div>
-      <p class="site-note">Claude Code(웹)를 GitHub 저장소에 연결해 이슈, 브랜치, PR, 리뷰, 머지 순서로 작업합니다. 이 사이트 전의 포트폴리오 작업만 PR 28건입니다.</p>
+      <p class="site-note">Claude Code(웹)를 GitHub 저장소에 연결해 브랜치, PR, 리뷰, 머지 순서로 작업합니다. 이 사이트는 PR #38부터 PR 단위로 만들었고, 제가 남긴 결정 코멘트가 각 PR에 그대로 남아 있습니다.</p>
       <p class="work-link">
+        <a href="https://github.com/6hyein/portfolio/pull/43" target="_blank" rel="noopener">PR #43 보기 →</a>
         <a href="https://github.com/6hyein/portfolio/pulls?q=is%3Apr" target="_blank" rel="noopener">PR 목록 보기 →</a>
-        <a href="https://github.com/6hyein/portfolio/pull/10" target="_blank" rel="noopener">PR #10 보기 →</a>
       </p>
     </section>
 
@@ -542,10 +552,7 @@
       </div>
       <div class="bubble-wrap" aria-hidden="true">
         <div class="bubble-bar">
-          <ul class="bubble-legend">
-            <li class="lv-work">실무</li><li class="lv-project">프로젝트</li><li class="lv-study">학습</li>
-          </ul>
-          <p class="bubble-hint">공을 잡아 끌었다 놓으면 튕겨 나갑니다</p>
+          <p class="bubble-hint">공이나 제목을 잡아 끌었다 놓으면 튕겨 나갑니다</p>
           <button class="bubble-reset" type="button" tabindex="-1">다시 정렬</button>
         </div>
         <div class="bubble-field"></div>
