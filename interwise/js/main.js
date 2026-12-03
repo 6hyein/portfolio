@@ -1,10 +1,11 @@
 /* interwise / 인터와이즈 지원용 포트폴리오
    - 모바일 메뉴, 스크롤 등장, 숫자 오도미터
-   - 첫 화면 (PC): 화면은 멈춰 있고 오른쪽 숫자가 스크롤에 따라 차례로 나온다. 마우스에는 scroll down 표시
+   - 첫 화면 (PC): 화면은 멈춰 있고 오른쪽 숫자가 스크롤에 따라 차례로 나온다
+   - 마우스 원 (PC): 첫 화면과 Work 카드 밖에서는 Scroll, Work 카드 위에서는 View
    - Process (PC): 화면은 멈춰 있고 단계만 바뀐다
-   - Work (PC): 카드 덱. 스크롤하면 카드가 왼쪽으로 넘어가고, 마우스를 올리면 뒷면에 상세 내용
+   - Work (PC): 카드 덱. 스크롤하면 카드가 왼쪽으로 넘어가고, 마우스를 올리면 뒷면에 상세 내용, 누르면 사이트 열기
    - AI Visual (PC): 원이 퍼지며 전환, 스크롤하면 배너가 왼쪽으로 흐르고 가운데 배너가 커진다
-   - Skills (PC): 정렬된 공을 잡아 끌었다 놓으면 튕겨 나간다
+   - Skills (PC): 실무, 프로젝트, 학습 3줄로 정렬된 공과 줄 제목을 잡아 끌었다 놓으면 튕겨 나간다
    - 3D 😈 심볼 (PC): 섹션마다 자리를 옮기고, 밀려나도 스프링처럼 제자리로 돌아온다
    움직임 줄이기 설정을 켠 사용자에게는 모션 없이 최종 상태만 보여준다. */
 (function () {
@@ -59,6 +60,12 @@
       setFlip(card, !btn.classList.contains('card-flip--back'));
       var to = card.querySelector(btn.classList.contains('card-flip--back') ? '.card-front .card-flip' : '.card-back a');
       if (to) window.setTimeout(function () { to.focus({ preventScroll: true }); }, 50);
+    });
+    // 카드 어디를 눌러도 해당 사이트를 새 창으로 연다 (버튼과 링크는 원래대로 동작)
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) return;
+      var link = card.querySelector('.work-link a');
+      if (link) window.open(link.href, '_blank', 'noopener');
     });
     // 뒷면 링크로 Tab 이동하면 카드를 뒤집어 보여 준다
     card.addEventListener('focusin', function (e) {
@@ -189,21 +196,32 @@
     });
   }
 
-  // 첫 화면에서 마우스를 따라다니는 scroll down 원
-  var cursorLabel = document.querySelector('.cursor-label');
-  var cur = { x: -200, y: -200, s: 0 };
+  // 마우스를 따라다니는 원: 첫 화면과 Work 카드 밖은 Scroll, Work 카드 위는 View
+  var cursorEl = document.querySelector('.cursor');
+  var cursorText = cursorEl && cursorEl.querySelector('.cursor__text');
+  var cur = { x: -200, y: -200, mode: '' };
+  function inside(el) {
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    return mouse.px > r.left && mouse.px < r.right && mouse.py > r.top && mouse.py < r.bottom;
+  }
   function updateCursor() {
-    if (!cursorLabel || !root.classList.contains('cursor-on')) return;
-    var show = false;
-    if (heroStage && hero.classList.contains('is-pinned') && mouse.target) {
-      var r = heroStage.getBoundingClientRect();
-      show = mouse.py > r.top && mouse.py < r.bottom && r.bottom > vh * .5 &&
-        !mouse.target.closest('a, button, .site-header');
+    if (!cursorEl || !root.classList.contains('cursor-on')) return;
+    var mode = '';
+    var t = mouse.target;
+    if (t && !t.closest('a, button, .site-header')) {
+      if (hero.classList.contains('is-pinned') && inside(heroStage) && heroStage.getBoundingClientRect().bottom > vh * .5) mode = 'scroll';
+      else if (work && work.classList.contains('is-deck') && inside(workStage)) mode = t.closest('.work-card.is-current .card') ? 'view' : 'scroll';
     }
-    cur.x = lerp(cur.x, mouse.px, .2);
-    cur.y = lerp(cur.y, mouse.py, .2);
-    cur.s = lerp(cur.s, show ? 1 : 0, .18);
-    cursorLabel.style.transform = 'translate3d(' + cur.x + 'px,' + cur.y + 'px,0) scale(' + cur.s + ')';
+    if (mode !== cur.mode) {
+      cur.mode = mode;
+      cursorEl.classList.toggle('is-on', !!mode);
+      cursorEl.classList.toggle('is-view', mode === 'view');
+      if (mode) cursorText.textContent = mode;
+    }
+    cur.x = lerp(cur.x, mouse.px, .22);
+    cur.y = lerp(cur.y, mouse.py, .22);
+    cursorEl.style.transform = 'translate3d(' + cur.x + 'px,' + cur.y + 'px,0)';
   }
 
   /* ---------- 02 Process: 고정 스크롤 ---------- */
@@ -230,6 +248,7 @@
   /* ---------- 03 Work: 카드 덱 ---------- */
   var work = document.getElementById('work');
   var workPin = work && work.querySelector('.work-pin');
+  var workStage = work && work.querySelector('.work-stage');
   var cards = work ? work.querySelectorAll('.work-card') : [];
   var workCounter = work && work.querySelector('.work-counter');
   var lastCard = -1;
@@ -332,58 +351,63 @@
   var bubbleMode = 'aligned'; // aligned: 정렬, free: 던진 뒤, returning: 다시 정렬 중
   var drag = null;
 
+  // 공과 줄 제목을 만든다. 크기는 글자 길이로 정하고(긴 글자는 두 줄로 접힌다고 보고), 화면 폭에 맞춰 k배로 줄인다
   function buildBubbles() {
     if (!field || bubbles.length) return;
-    var base = { work: 50, project: 44, study: 40 };
+    var base = { work: 46, project: 44, study: 40 };
     each(skills.querySelectorAll('.skill-row'), function (row) {
       var lv = row.getAttribute('data-level');
+      var title = document.createElement('span');
+      title.className = 'bubble bubble-title t-' + lv;
+      title.textContent = row.querySelector('h3').textContent;
+      field.appendChild(title);
+      addBody(title, lv, Math.max(title.scrollWidth, title.scrollHeight) / 2 + 6, true);
       each(row.querySelectorAll('.tag-list li'), function (li) {
         var el = document.createElement('span');
         el.className = 'bubble lv-' + lv;
         el.textContent = li.textContent;
+        el.style.whiteSpace = 'nowrap';
         field.appendChild(el);
-        // 글자 길이에 맞춰 크기를 정한다
-        var r = Math.max(base[lv], Math.min(72, el.scrollWidth / 2 + 14));
-        el.style.width = el.style.height = r * 2 + 'px';
-        var b = { el: el, r: r, m: r * r, lv: lv, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0 };
-        bubbles.push(b);
-        el.addEventListener('pointerdown', function (e) { startDrag(b, e); });
+        var w = el.scrollWidth - 20, lines = w > 120 ? 2 : 1;
+        el.style.whiteSpace = '';
+        addBody(el, lv, Math.max(base[lv], Math.min(64, w / lines / 2 + 18)), false);
       });
     });
     layoutHome(true);
   }
+  function addBody(el, lv, r0, isTitle) {
+    var b = { el: el, r0: r0, r: r0, m: r0 * r0, lv: lv, title: isTitle, x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0 };
+    bubbles.push(b);
+    el.addEventListener('pointerdown', function (e) { startDrag(b, e); });
+  }
 
-  // 정렬 자리: 줄 단위로 가운데 맞춤, 단계가 바뀌면 간격을 조금 더 둔다
+  // 정렬 자리: 실무, 프로젝트, 학습을 한 줄씩 3줄로 두고, 줄마다 제목을 맨 앞에 둔다 (줄 시작은 왼쪽 맞춤)
   function layoutHome(place) {
     fieldW = field.clientWidth; fieldH = field.clientHeight;
-    var gap = 14, maxW = fieldW - 48;
-    function wrap(lineW) {
-      var rows = [], row = [], rowW = 0, prev = null;
-      bubbles.forEach(function (b) {
-        var extra = prev && prev !== b.lv ? 28 : 0;
-        var need = b.r * 2 + (row.length ? gap + extra : 0);
-        if (row.length && rowW + need > lineW) { rows.push({ items: row, w: rowW }); row = []; rowW = 0; need = b.r * 2; }
-        row.push({ b: b, off: rowW + need - b.r * 2 });
-        rowW += need; prev = b.lv;
+    var gap = 12, rows = [];
+    bubbles.forEach(function (b) {
+      if (b.title || !rows.length) rows.push([]);
+      rows[rows.length - 1].push(b);
+    });
+    var need = function (row) { return row.reduce(function (a, b) { return a + b.r0 * 2; }, 0) + gap * (row.length - 1) + 16; };
+    var rowH = function (row) { return Math.max.apply(null, row.map(function (b) { return b.r0 * 2; })); };
+    var wide0 = Math.max.apply(null, rows.map(need));
+    var tall0 = rows.reduce(function (a, row) { return a + rowH(row); }, 0) + gap * 2 * (rows.length - 1);
+    var k = Math.min(1, (fieldW - 48) / wide0, (fieldH - 32) / tall0);
+    field.style.setProperty('--k', k);
+    bubbles.forEach(function (b) {
+      b.r = b.r0 * k; b.m = b.r * b.r;
+      b.el.style.width = b.el.style.height = b.r * 2 + 'px';
+    });
+    var y = (fieldH - tall0 * k) / 2;
+    rows.forEach(function (row) {
+      var h = rowH(row) * k, x = (fieldW - wide0 * k) / 2; // 제목이 세로로 나란히 서도록 왼쪽을 맞춘다
+      row.forEach(function (b, i) {
+        if (i === 1) x += 16 * k; // 제목과 첫 공 사이를 조금 더 띄운다
+        b.hx = x + b.r; b.hy = y + h / 2;
+        x += b.r * 2 + gap * k;
       });
-      if (row.length) rows.push({ items: row, w: rowW });
-      return rows;
-    }
-    // 가장 적은 줄 수를 유지하면서 줄마다 비슷한 개수가 되게 폭을 고른다
-    var fewest = wrap(maxW).length;
-    var sum = bubbles.reduce(function (acc, b) { return acc + b.r * 2 + gap; }, 0);
-    var lineW = Math.min(maxW, sum / fewest), rows = wrap(lineW);
-    while (rows.length > fewest && lineW < maxW) { lineW = Math.min(maxW, lineW * 1.04); rows = wrap(lineW); }
-    var heights = rows.map(function (rw) { return Math.max.apply(null, rw.items.map(function (it) { return it.b.r * 2; })); });
-    var total = heights.reduce(function (a, h) { return a + h; }, 0) + gap * (rows.length - 1);
-    var y = Math.max(16, (fieldH - total) / 2);
-    rows.forEach(function (rw, k) {
-      var x0 = (fieldW - rw.w) / 2;
-      rw.items.forEach(function (it) {
-        it.b.hx = x0 + it.off + it.b.r;
-        it.b.hy = y + heights[k] / 2;
-      });
-      y += heights[k] + gap;
+      y += h + gap * 2 * k;
     });
     if (place) bubbles.forEach(function (b) { b.x = b.hx; b.y = b.hy; b.vx = b.vy = 0; drawBubble(b); });
   }
@@ -520,8 +544,8 @@
     { id: 'process', x: .09, y: .84, s: .48 },
     { id: 'work', x: .055, y: .88, s: .36 },
     { id: 'visual', x: .92, y: .86, s: .42 },
-    { id: 'video', x: .9, y: .82, s: .44 },
-    { id: 'this-site', x: .9, y: .8, s: .44 },
+    { id: 'video', x: .88, y: .2, s: .4 },
+    { id: 'this-site', x: .88, y: .2, s: .4 },
     { id: 'skills', x: .88, y: .19, s: .36 },
     { id: 'career', x: .86, y: .76, s: .5 },
     { id: 'contact', x: .76, y: .46, s: 1.1 }
@@ -594,6 +618,7 @@
       lastFig = -1;
     }
     root.classList.toggle('cursor-on', on && finePointer.matches);
+    if (cursorEl) { cur.mode = ''; cursorEl.classList.remove('is-on', 'is-view'); }
     setupBubbles();
   }
   setupModes();
