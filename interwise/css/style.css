@@ -160,7 +160,8 @@ h1, h2, h3, h4, p { margin: 0; }
   font-family: var(--font-en); font-size: clamp(56px, 10vw, 168px); font-weight: 600;
   line-height: 1.02; letter-spacing: -.04em; text-transform: uppercase;
 }
-.hero-title span { display: block; }
+.hero-title .line { display: block; overflow: hidden; padding-bottom: .06em; }
+.hero-title .line > span { display: block; }
 .hero-title .dim { color: rgba(244, 244, 242, .45); }
 .hero-intro {
   margin-top: clamp(24px, 2.6vw, 40px);
@@ -179,7 +180,7 @@ h1, h2, h3, h4, p { margin: 0; }
   font-weight: 600; letter-spacing: -.04em; line-height: 1;
 }
 .hero-stats small { margin-left: 4px; font-family: var(--font-ko); font-size: .36em; font-weight: 700; letter-spacing: -.02em; }
-.hero-stats span { display: block; margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
+.hero-stats li > span { display: block; margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: var(--muted); }
 
 /* ---------- 02 Process ---------- */
 .process-list {
@@ -333,7 +334,7 @@ h1, h2, h3, h4, p { margin: 0; }
 @media (max-width: 640px) {
   .hero-stats { grid-template-columns: 1fr; gap: 20px; }
   .hero-stats li { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 12px; }
-  .hero-stats span { margin-top: 0; }
+  .hero-stats li > span { margin-top: 0; }
   .process-list { grid-template-columns: 1fr; }
   .flow-line li:not(:last-child)::after { content: "↓"; }
   .flow-line { flex-direction: column; align-items: flex-start; }
@@ -341,7 +342,54 @@ h1, h2, h3, h4, p { margin: 0; }
   .career-row h3 span { display: block; margin: 2px 0 0; }
 }
 
+/* =========================================================
+   PR 2: 모션
+   - 히어로 제목이 줄마다 아래에서 올라오고, 나머지는 차례로 나타남
+   - 메뉴에 마우스를 올리면 글자가 위로 굴러 바뀜
+   - 섹션 요소가 화면에 들어오면 아래에서 떠오름 (main.js가 .reveal, .is-in을 붙임)
+   - 첫 화면 숫자가 자릿수별로 돌아가는 오도미터 (main.js가 자릿수 칸을 만듦)
+   ========================================================= */
+@keyframes lineUp { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+.hero-title .line > span { animation: lineUp 1.1s cubic-bezier(.22, 1, .36, 1) both; }
+.hero-title .line:nth-child(1) > span { animation-delay: .15s; }
+.hero-title .line:nth-child(2) > span { animation-delay: .26s; }
+.hero-title .line:nth-child(3) > span { animation-delay: .37s; }
+.hero-eyebrow { animation: fadeUp 1s ease .05s both; }
+.hero-intro { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .6s both; }
+.hero-sub { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .7s both; }
+.hero .hero-actions { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .8s both; }
+.hero-stats { animation: fadeUp 1s cubic-bezier(.22, 1, .36, 1) .9s both; }
+
+/* 메뉴 롤 호버: 같은 글자를 아래에 하나 더 두고 위로 밀어 올린다 */
+.site-nav a.roll { display: block; height: 1.4em; line-height: 1.4; overflow: hidden; }
+.site-nav a.roll span { display: block; transition: transform .45s cubic-bezier(.65, 0, .35, 1); }
+.site-nav a.roll span::after { content: attr(data-text); display: block; opacity: .62; }
+.site-nav a.roll:hover span,
+.site-nav a.roll:focus-visible span { transform: translateY(-50%); }
+
+/* 스크롤 등장: JS가 켜져 있을 때만 숨겼다가 보여준다 */
+html.js .reveal {
+  opacity: 0; transform: translateY(36px);
+  transition: opacity 1s ease, transform 1.1s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--delay, 0s);
+}
+html.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* 숫자 오도미터 */
+.odo-cols { display: inline-flex; position: relative; }
+.odo-col { display: inline-block; height: 1em; overflow: hidden; }
+.odo-track { display: block; transition: transform 1.6s cubic-bezier(.22, 1, .36, 1); }
+.odo-track > span { display: block; height: 1em; line-height: 1; text-align: center; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  html.js .reveal { opacity: 1; transform: none; }
 }
