@@ -98,8 +98,8 @@ window.WORKS = [
         title: '티앤제이비즈 홈페이지 재구축',
         cardRole: '1인 작업: 시안, 퍼블리싱, include 공통 구조',
         cardResult: '다음 담당자가 고치기 쉽게 공통 영역과 페이지별 파일을 나눠 1개월 만에 다시 열었습니다.',
-        thumb: '../musign/images/works/tnjbiz-home.jpg',
-        screen: '../musign/images/works/tnjbiz-home.jpg',
+        thumb: '../images/preview_tnjbiz.png',
+        screen: './images/tnjbiz.webp',
         url: 'http://www.tnjbiz.co.kr/',
         urlLabel: 'www.tnjbiz.co.kr',
         period: '2025.04 ~ 2025.05 (약 1개월)',
@@ -118,8 +118,7 @@ window.WORKS = [
         ],
         code: 'www/\n├── includes/   header.php, footer.php, majorbox.php, send_mail.php\n├── css/        common.css, style.css, about.css, services.css, contact.css\n└── js/         common.js, script.js, services.js, contact.js, about.js',
         captures: [
-            { src: '../images/preview_tnjbiz.png', alt: '티앤제이비즈 홈페이지를 여러 기기에서 본 모습', label: '여러 기기 화면' },
-            { src: '../musign/images/works/tnjbiz-home.jpg', alt: '티앤제이비즈 홈페이지 메인 화면 전체', label: '메인 화면' }
+            { src: '../images/preview_tnjbiz.png', alt: '티앤제이비즈 홈페이지를 여러 기기에서 본 모습', label: '여러 기기 화면' }
         ]
     },
     {
@@ -147,7 +146,7 @@ window.WORKS = [
         ],
         results: [],
         captures: [
-            { src: '../musign/images/works/tnjad.jpg', alt: 'T&J AD 병원 마케팅 랜딩페이지 화면', label: '랜딩 화면', narrow: true }
+            { src: '../../images/preview_tnjad.png', alt: 'T&J AD 병원 마케팅 랜딩페이지 화면', label: '랜딩 화면', narrow: true }
         ]
     },
     {
