@@ -1,0 +1,62 @@
+@use "variables" as *;
+
+@keyframes marqueeLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-33.333%); }
+}
+
+@keyframes marqueeRight {
+    from { transform: translateX(-33.333%); }
+    to { transform: translateX(0); }
+}
+
+@keyframes accentBar {
+    0%, 58%, 100% { transform: scaleX(.12); opacity: .08; }
+    72% { transform: scaleX(1); opacity: .22; }
+}
+
+@keyframes accentLetter {
+    0%, 64%, 100% { color: $red; transform: translateY(0); }
+    72% { color: $black; transform: translateY(-.05em); }
+    80% { color: $red; transform: translateY(0); }
+}
+
+@keyframes copyText {
+    0%, 64%, 100% { color: $black; }
+    74%, 88% { color: $red; }
+}
+
+@keyframes copyLine {
+    0%, 64%, 100% { transform: scaleX(0); }
+    74%, 88% { transform: scaleX(1); }
+}
+
+@keyframes sweepA {
+    to { transform: skewX(-18deg) translateX(330%); }
+}
+
+@keyframes sweepB {
+    from { transform: skewX(-18deg) translateX(-155%); }
+    to { transform: skewX(-18deg) translateX(390%); }
+}
+
+// 움직임 줄이기 설정을 켠 사용자는 애니메이션 끔
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+    }
+
+    .reveal,
+    .work {
+        opacity: 1;
+        transform: none;
+    }
+}

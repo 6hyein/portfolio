@@ -1,0 +1,224 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+.page {
+    position: relative;
+    isolation: isolate;
+    transition: transform .9s $ease, filter .9s $ease, opacity .9s $ease;
+
+    // 상세 화면이 열리면 뒤로 물러나기
+    &.is-away {
+        transform: translateX(-6vw) scale(.98);
+        filter: blur(8px);
+        opacity: .28;
+    }
+}
+
+.intro {
+    position: relative;
+    overflow: hidden;
+    min-height: 680px;
+    padding: calc(var(--nav-h) + 96px) 34px 96px;
+    display: flex;
+    align-items: flex-end;
+
+    @include mq(pc) {
+        min-height: auto;
+    }
+
+    @include mq(tablet) {
+        padding: calc(var(--nav-h) + 56px) 20px 64px;
+    }
+
+    // 배경 빨간 번짐
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -2;
+        inset: -160px -120px;
+        pointer-events: none;
+        background:
+            radial-gradient(circle at 12% 20%, rgba($red, .14), transparent 26%),
+            radial-gradient(circle at 86% 32%, rgba($red, .10), transparent 25%),
+            radial-gradient(circle at 70% 90%, rgba($black, .05), transparent 29%);
+        filter: blur(50px);
+    }
+
+    &__bg {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    &__inner {
+        position: relative;
+        width: 100%;
+        max-width: $container;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(380px, .95fr);
+        gap: 72px;
+        align-items: end;
+
+        @include mq(pc) {
+            grid-template-columns: 1fr;
+            gap: 44px;
+        }
+    }
+
+    &__copy {
+        h1 {
+            font-size: clamp(24px, 2vw, 34px);
+            line-height: 1.66;
+            letter-spacing: -.05em;
+            font-weight: 300;
+        }
+
+        .copy-line {
+            display: block;
+            white-space: nowrap;
+
+            @include mq(tablet) {
+                white-space: normal;
+            }
+
+            // 줄마다 강조 시작을 조금씩 늦춤
+            @for $i from 2 through 3 {
+                &:nth-child(#{$i}) strong,
+                &:nth-child(#{$i}) strong::after {
+                    animation-delay: ($i - 1) * .35s;
+                }
+            }
+        }
+
+        strong {
+            position: relative;
+            display: inline-block;
+            font-weight: 800;
+            animation: copyText 5.2s $ease infinite;
+
+            &::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: .08em;
+                height: 2px;
+                background: $red;
+                transform: scaleX(0);
+                transform-origin: left center;
+                animation: copyLine 5.2s $ease infinite;
+            }
+        }
+    }
+
+    &__mail {
+        margin-top: 26px;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            height: 46px;
+            padding: 0 22px;
+            border: 1px solid $black;
+            border-radius: 999px;
+            font-weight: 700;
+            transition: .3s $ease;
+
+            &:hover {
+                background: $red;
+                border-color: $red;
+                color: $white;
+            }
+        }
+    }
+}
+
+// 뒤에 흐르는 큰 글자
+.marquee {
+    position: absolute;
+    left: -10vw;
+    width: 140vw;
+    display: flex;
+    white-space: nowrap;
+    font-family: $font-display;
+    font-size: clamp(90px, 12vw, 210px);
+    line-height: .8;
+    font-weight: 900;
+    letter-spacing: -.08em;
+    color: $black;
+    opacity: .04;
+
+    span {
+        flex: 0 0 auto;
+    }
+
+    &--a {
+        top: calc(var(--nav-h) + 20px);
+        animation: marqueeLeft 26s linear infinite;
+    }
+
+    &--b {
+        bottom: 24px;
+        color: $red;
+        opacity: .05;
+        animation: marqueeRight 32s linear infinite;
+    }
+}
+
+.eyebrow {
+    margin-bottom: 26px;
+    color: $red;
+    @include label-en;
+}
+
+.display {
+    font-family: $font-display;
+    font-size: clamp(64px, 7.6vw, 128px);
+    line-height: .86;
+    letter-spacing: -.07em;
+    text-transform: uppercase;
+
+    @include mq(mobile) {
+        font-size: 54px;
+    }
+
+    .line {
+        display: block;
+    }
+
+    .thin {
+        font-weight: 300;
+    }
+
+    .accent {
+        position: relative;
+        display: inline-block;
+        color: $red;
+        font-weight: 900;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: .03em;
+            right: .05em;
+            bottom: .08em;
+            height: .08em;
+            background: $red;
+            opacity: .18;
+            transform-origin: left center;
+            animation: accentBar 3.8s $ease infinite;
+        }
+
+        // 글자마다 --i 값으로 순서대로 튀어오름
+        span {
+            position: relative;
+            z-index: 1;
+            display: inline-block;
+            animation: accentLetter 4.4s ease-in-out infinite;
+            animation-delay: calc(var(--i) * .08s);
+        }
+    }
+}

@@ -1,0 +1,180 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+// 기술, 작업 기준, 경력은 공통 여백
+.skills,
+.standard,
+.career {
+    padding: 110px 0;
+
+    @include mq(tablet) {
+        padding: 76px 0;
+    }
+
+    .sec-head {
+        margin-bottom: 36px;
+    }
+}
+
+.skills,
+.career {
+    background: $soft;
+}
+
+// 기술표
+.skill-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: $white;
+
+    th,
+    td {
+        padding: 16px 22px;
+        border-bottom: 1px solid $line;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    thead th {
+        background: $black;
+        color: $white;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    tbody {
+        th {
+            width: 220px;
+            font-weight: 700;
+        }
+
+        tr {
+            transition: background .25s;
+
+            &:hover {
+                background: #fbf3f3;
+            }
+        }
+    }
+
+    td:nth-child(2) {
+        width: 130px;
+        color: $red;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    // 모바일: 가로 스크롤 대신 한 줄씩 쌓기
+    @include mq(mobile) {
+        thead {
+            @include blind;
+        }
+
+        tr {
+            display: block;
+            padding: 14px 16px;
+            border-bottom: 1px solid $line;
+        }
+
+        th,
+        td {
+            display: block;
+            width: auto !important;
+            padding: 0;
+            border: 0;
+            white-space: normal !important;
+        }
+
+        td:nth-child(2) {
+            margin: 2px 0 4px;
+            font-size: 14px;
+        }
+    }
+}
+
+// 작업 기준 (세로로 쌓은 박스)
+.standard {
+    &__list {
+        display: grid;
+        gap: 20px;
+        max-width: 980px;
+    }
+
+    &__box {
+        padding: 32px 34px;
+        border: 1px solid $line;
+        border-left: 4px solid $red;
+        background: $white;
+
+        h3 {
+            margin-bottom: 14px;
+            font-size: 19px;
+        }
+    }
+}
+
+// 경력
+.career {
+    .sec-head {
+        margin-bottom: 30px;
+    }
+
+    &__list li {
+        display: flex;
+        gap: 30px;
+        padding: 22px 0;
+        border-bottom: 1px solid $line;
+        font-size: 17px;
+
+        strong,
+        span:nth-of-type(1) {
+            flex: 0 0 200px;
+        }
+
+        span:nth-of-type(1) {
+            color: $muted;
+        }
+
+        @include mq(mobile) {
+            flex-direction: column;
+            gap: 2px;
+
+            strong,
+            span:nth-of-type(1) {
+                flex: none;
+            }
+        }
+    }
+}
+
+// 푸터
+.footer {
+    padding: 110px 0 60px;
+    background: $black;
+    color: $white;
+
+    &__big {
+        font-family: $font-display;
+        font-size: clamp(56px, 8vw, 120px);
+        font-weight: 900;
+        letter-spacing: -.06em;
+        line-height: 1;
+    }
+
+    a {
+        display: inline-block;
+        margin-top: 24px;
+        font-size: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, .4);
+
+        &:hover {
+            color: #f28b88;
+        }
+    }
+
+    &__copy {
+        margin-top: 60px;
+        color: #888;
+        font-size: 14px;
+    }
+}
