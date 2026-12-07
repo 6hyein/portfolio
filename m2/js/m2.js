@@ -113,6 +113,77 @@
         renderArchive(true);
     }
 
+    /* ---------- 랜딩 32종 슬라이더 (Slick) ---------- */
+    function landingSlides() {
+        var out = [];
+        archive.forEach(function (a) {
+            if (!a.prefix) return;
+            a.sub.forEach(function (s, i) {
+                out.push({
+                    img: '../musign/images/works/' + a.prefix + '-' + (i < 9 ? '0' : '') + (i + 1) + '.jpg',
+                    series: a.series, title: s.title, date: s.date, url: s.url
+                });
+            });
+        });
+        return out;
+    }
+
+    function landingSliderHtml() {
+        var slides = landingSlides();
+        return '<div class="lslider">' +
+            '<div class="lslider__head">' +
+                '<h3>랜딩페이지 ' + slides.length + '종 <small>눌러서 실제 페이지로 이동</small></h3>' +
+                '<div class="lslider__ctrl">' +
+                    '<span class="lslider__count" aria-live="polite"><b>1</b> / ' + slides.length + '</span>' +
+                    '<button type="button" class="lslider__btn lslider__prev" aria-label="이전 랜딩페이지">←</button>' +
+                    '<button type="button" class="lslider__btn lslider__next" aria-label="다음 랜딩페이지">→</button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="lslider__track">' + slides.map(function (l) {
+                return '<div class="lslide"><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+                    '<span class="lslide__img"><img src="' + l.img + '" loading="lazy" alt="' + esc(l.series + ' 랜딩 ' + l.title + ' 첫 화면') + '"></span>' +
+                    '<span class="lslide__series">' + esc(l.series) + '</span>' +
+                    '<strong class="lslide__title">' + esc(l.title) + ' <span aria-hidden="true">↗</span><span class="blind"> (새 창)</span></strong>' +
+                    '<time>' + esc(l.date) + '</time>' +
+                '</a></div>';
+            }).join('') + '</div>' +
+        '</div>';
+    }
+
+    function initSlider() {
+        if (!window.jQuery || !jQuery.fn.slick) return;
+        var $track = jQuery('#detailCaptures .lslider__track');
+        var total = $track.children().length;
+        $track.on('afterChange', function (e, slick, idx) {
+            jQuery('#detailCaptures .lslider__count b').text(idx + 1);
+        });
+        $track.slick({
+            slidesToShow: 4,
+            slidesToScroll: 1,
+            infinite: true,
+            autoplay: !reduce,
+            autoplaySpeed: 2600,
+            speed: reduce ? 0 : 550,
+            pauseOnHover: true,
+            pauseOnFocus: true,
+            arrows: true,
+            prevArrow: jQuery('#detailCaptures .lslider__prev'),
+            nextArrow: jQuery('#detailCaptures .lslider__next'),
+            responsive: [
+                { breakpoint: 1280, settings: { slidesToShow: 3 } },
+                { breakpoint: 860, settings: { slidesToShow: 2 } },
+                { breakpoint: 540, settings: { slidesToShow: 2 } }
+            ]
+        });
+        if (total) jQuery('#detailCaptures .lslider__count').attr('data-total', total);
+    }
+
+    function destroySlider() {
+        if (!window.jQuery || !jQuery.fn.slick) return;
+        var $t = jQuery('#detailCaptures .lslider__track.slick-initialized');
+        if ($t.length) $t.slick('unslick');
+    }
+
     /* ---------- 상세 채우기 ---------- */
     function list(items) {
         return '<ul class="dash">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
@@ -122,6 +193,10 @@
         detail.style.setProperty('--theme', w.theme || '#243f85');
         sweep.style.setProperty('--theme', w.theme || '#b8322f');
         detail.classList.toggle('is-mobile', w.type === 'mobile');
+        detail.classList.toggle('is-cards', w.type === 'cards');
+        document.getElementById('detailFan').innerHTML = (w.heroCards || []).map(function (src) {
+            return '<img src="' + src + '" alt="">';
+        }).join('');
 
         var site = document.getElementById('detailSite');
         if (w.url) {
@@ -164,7 +239,12 @@
         document.getElementById('detailBody').innerHTML = html;
 
         var caps = document.getElementById('detailCaptures');
-        if (w.captures && w.captures.length) {
+        destroySlider();
+        if (w.landingSlider) {
+            caps.hidden = false;
+            caps.innerHTML = landingSliderHtml();
+            initSlider();
+        } else if (w.captures && w.captures.length) {
             caps.hidden = false;
             caps.innerHTML = '<h3>' + esc(w.compareTitle || '화면') + '</h3><div class="capture-grid">' +
                 w.captures.map(function (c) {
@@ -195,11 +275,12 @@
         if (!w) return;
         lastTrigger = trigger || null;
         current = visible.indexOf(w);
-        fill(w);
-        runSweep();
+        // 슬라이더 폭 계산을 위해 상세 화면을 먼저 보이게 한 뒤 채움
         detail.hidden = false;
         controls.hidden = false;
         document.body.classList.add('is-locked');
+        fill(w);
+        runSweep();
         page.classList.add('is-away');
         page.setAttribute('aria-hidden', 'true');
         page.inert = true;
@@ -219,6 +300,7 @@
         page.removeAttribute('aria-hidden');
         page.inert = false;
         document.body.classList.remove('is-locked');
+        if (window.jQuery && jQuery.fn.slick) jQuery('#detailCaptures .slick-initialized').slick('slickPause');
         setTimeout(function () {
             detail.hidden = true;
             controls.hidden = true;

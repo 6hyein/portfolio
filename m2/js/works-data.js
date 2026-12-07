@@ -155,14 +155,17 @@ window.WORKS = [
         company: '티앤제이비즈',
         filter: 'tnj',
         year: '2024~2026',
-        type: 'mobile',
+        type: 'cards',
         theme: '#0f3d7a',
         title: '상담 신청 랜딩페이지 32종',
         cardRole: '시안, 반응형 퍼블리싱, 신청 폼 검증',
         cardResult: '정책자금, 암보험, 상조, 병원 상담 신청 페이지를 캠페인마다 만들었습니다.',
         thumb: '../musign/images/works/policy-01.jpg',
         screen: '../musign/images/works/policy-01.jpg',
-        url: '',
+        url: '../tnjbiz/9351789000033/',
+        urlLabel: '대표 랜딩: 사업자 맞춤 정책자금 컨설팅',
+        heroCards: ['../musign/images/works/cancer-01.jpg', '../musign/images/works/policy-01.jpg', '../musign/images/works/sangjo-01.jpg'],
+        landingSlider: true,
         period: '2024.02 ~ 2026.09',
         role: '시안 디자인, 반응형 퍼블리싱, jQuery 신청 폼 검증',
         team: '',
@@ -173,11 +176,7 @@ window.WORKS = [
             'jQuery로 신청 폼을 검증하고, 검증에 실패하면 해당 입력칸으로 포커스를 옮겼습니다.'
         ],
         results: [],
-        captures: [
-            { src: '../musign/images/works/policy-01.jpg', alt: '사업자 정책자금 상담 신청 랜딩페이지 화면', label: '정책자금 랜딩', third: true },
-            { src: '../musign/images/works/cancer-01.jpg', alt: '암보험 비교 견적 상담 신청 랜딩페이지 화면', label: '암보험 랜딩', third: true },
-            { src: '../musign/images/works/sangjo-01.jpg', alt: '상조 상담 신청 랜딩페이지 화면', label: '상조 랜딩', third: true }
-        ]
+        captures: []
     },
     {
         id: 'solution',
@@ -225,7 +224,7 @@ window.ARCHIVE = [
     },
     {
         filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
-        title: '정책자금 상담 랜딩 13종',
+        title: '정책자금 상담 랜딩 13종', prefix: 'policy', series: '정책자금',
         desc: '사업자, 소상공인 정책자금 상담 신청 랜딩페이지입니다.',
         sub: [
             { title: '사업자 맞춤 정책자금 컨설팅', date: '2026.08.04', url: '../tnjbiz/9351789000033/' },
@@ -245,7 +244,7 @@ window.ARCHIVE = [
     },
     {
         filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
-        title: '암보험 상담 랜딩 10종',
+        title: '암보험 상담 랜딩 10종', prefix: 'cancer', series: '암보험',
         desc: '보험사별 암보험 상담 신청 랜딩페이지입니다.',
         sub: [
             { title: '피플 암보험', date: '2026.03.09', url: '../tnjbiz/7121773033695/' },
@@ -262,7 +261,7 @@ window.ARCHIVE = [
     },
     {
         filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
-        title: '모모성형외과 상담 랜딩 5종',
+        title: '모모성형외과 상담 랜딩 5종', prefix: 'momo', series: '모모성형외과',
         desc: '남성 모발이식 상담 신청 랜딩페이지 시리즈입니다.',
         sub: [
             { title: '남성 모발이식 5', date: '2025.09.02', url: '../tnjbiz/8001756872362/' },
@@ -274,7 +273,7 @@ window.ARCHIVE = [
     },
     {
         filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
-        title: '상조 상담 랜딩 4종',
+        title: '상조 상담 랜딩 4종', prefix: 'sangjo', series: '상조',
         desc: '상조 상담 신청 랜딩페이지입니다.',
         sub: [
             { title: '상조 랜딩 4', date: '2024.06.07', url: 'https://thedbpro.co.kr/intro/6791718077783/' },
