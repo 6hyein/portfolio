@@ -132,7 +132,7 @@
         var slides = landingSlides();
         return '<div class="lslider">' +
             '<div class="lslider__head">' +
-                '<h3>랜딩페이지 ' + slides.length + '종 <small>눌러서 실제 페이지로 이동</small></h3>' +
+                '<h3 tabindex="-1">랜딩페이지 ' + slides.length + '종 <small>눌러서 실제 페이지로 이동</small></h3>' +
                 '<div class="lslider__ctrl">' +
                     '<span class="lslider__count" aria-live="polite"><b>1</b> / ' + slides.length + '</span>' +
                     '<button type="button" class="lslider__btn lslider__prev" aria-label="이전 랜딩페이지">←</button>' +
@@ -199,9 +199,18 @@
         }).join('');
 
         var site = document.getElementById('detailSite');
-        if (w.url) {
+        var siteText = 'VIEW SITE <span aria-hidden="true">↗</span><span class="blind"> (새 창)</span>';
+        if (w.siteScroll) {
+            // 랜딩 묶음은 아래 32종 슬라이더로 이동
+            site.hidden = false;
+            site.href = '#detailCaptures';
+            site.removeAttribute('target');
+            site.innerHTML = 'VIEW SITES <span aria-hidden="true">↓</span><span class="blind"> (아래 랜딩페이지 목록으로 이동)</span>';
+        } else if (w.url) {
             site.hidden = false;
             site.href = w.url;
+            site.setAttribute('target', '_blank');
+            site.innerHTML = siteText;
         } else {
             site.hidden = true;
             site.removeAttribute('href');
@@ -348,6 +357,14 @@
         b.addEventListener('click', function () { setFilter(b.getAttribute('data-filter')); });
     });
     document.getElementById('detailClose').addEventListener('click', close);
+    document.getElementById('detailSite').addEventListener('click', function (e) {
+        if (this.getAttribute('href') !== '#detailCaptures') return;
+        e.preventDefault();
+        var caps = document.getElementById('detailCaptures');
+        detail.scrollTo({ top: caps.offsetTop - 20, behavior: reduce ? 'auto' : 'smooth' });
+        var head = caps.querySelector('.lslider h3');
+        if (head) head.focus({ preventScroll: true });
+    });
     document.getElementById('detailNextBig').addEventListener('click', function () { move(1); });
     controls.querySelectorAll('[data-move]').forEach(function (b) {
         b.addEventListener('click', function () { move(Number(b.getAttribute('data-move'))); });
