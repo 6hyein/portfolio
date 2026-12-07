@@ -207,3 +207,108 @@ window.WORKS = [
         ]
     }
 ];
+
+// 전체 프로젝트 아카이브
+// detail: 상세 화면이 있는 프로젝트 id / url: 사이트 / sub: 묶음 안의 개별 페이지
+window.ARCHIVE = [
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
+        title: '상담 신청 랜딩페이지 32종',
+        desc: '캠페인마다 시안부터 신청 폼 검증까지 맡았고, 슬라이더와 폼 검증 코드는 공통 파일로 만들어 재사용했습니다. 종류별 목록은 아래 카드에 있습니다.',
+        period: '2024.02 ~ 2026.09', detail: 'landing'
+    },
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '퍼블리싱',
+        title: 'T&J AD 병원 마케팅 랜딩',
+        desc: '사내 디자이너 시안을 모바일 기준으로 퍼블리싱하고, 병뚜껑 인트로를 CSS 트랜지션으로 구현했습니다.',
+        period: '2024.04 ~ 2024.05', detail: 'tnjad', url: 'https://tnjbiz1.mycafe24.com/intro/6811772779117/'
+    },
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
+        title: '정책자금 상담 랜딩 13종',
+        desc: '사업자, 소상공인 정책자금 상담 신청 랜딩페이지입니다.',
+        sub: [
+            { title: '사업자 맞춤 정책자금 컨설팅', date: '2026.08.04', url: '../tnjbiz/9351789000033/' },
+            { title: '초기비용으로 나도 사장님', date: '2026.07.23', url: '../tnjbiz/9101784857017/' },
+            { title: '2026년 하반기 정책자금', date: '2026.07.06', url: '../tnjbiz/9111784864921/' },
+            { title: '막막한 자금조달', date: '2026.06.15', url: '../tnjbiz/9141785810064/' },
+            { title: '기업 맞춤형 AI 정책자금', date: '2026.04.07', url: '../tnjbiz/8861775540900/' },
+            { title: '소상공인 정책자금 변형', date: '2026.01.05', url: '../tnjbiz/8691767836995/' },
+            { title: '정책자금 진단여부', date: '2025.12.23', url: '../tnjbiz/8651766968312/' },
+            { title: '소상공인 정책자금', date: '2025.12.17', url: '../tnjbiz/8631766376733/' },
+            { title: '정부 정책자금', date: '2025.12.10', url: '../tnjbiz/8571765514911/' },
+            { title: '정책자금 대출 A', date: '2025.12.03', url: '../tnjbiz/8551765159065/' },
+            { title: '정책자금 대출 B', date: '2025.12.03', url: '../tnjbiz/8561765164738/' },
+            { title: '사업자 정책자금 2', date: '2024.09.25', url: '../tnjbiz/7391727316520/' },
+            { title: '사업자 정책자금 1', date: '2024.02.15', url: '../tnjbiz/6891708410582/' }
+        ]
+    },
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
+        title: '암보험 상담 랜딩 10종',
+        desc: '보험사별 암보험 상담 신청 랜딩페이지입니다.',
+        sub: [
+            { title: '피플 암보험', date: '2026.03.09', url: '../tnjbiz/7121773033695/' },
+            { title: '키움 암보험 특약', date: '2024.11.12', url: 'https://tnjtaboola.co.kr/intro/301731398476/' },
+            { title: '암보험모아 3', date: '2024.06.21', url: 'https://kiwoomdb.co.kr/intro/151718944836/' },
+            { title: '삼성 내돈내삼', date: '2024.06.17', url: 'https://kiwoomdb.co.kr/intro/91711093679/' },
+            { title: '암보험모아 2', date: '2024.05.13', url: 'https://kiwoomdb.co.kr/intro/131715584355/' },
+            { title: '암보험모아 1', date: '2024.05.07', url: 'https://kiwoomdb.co.kr/intro/121715311548/' },
+            { title: '한화 암보험', date: '2024.03.19', url: 'https://kiwoomdb.co.kr/intro/81710993753/' },
+            { title: '롯데 88플러스', date: '2024.03.13', url: 'https://kiwoomdb.co.kr/intro/61710740684' },
+            { title: '삼성화재 56암', date: '2024.03.11', url: 'https://tnjbiz1.mycafe24.com/intro/6541711093739/' },
+            { title: '암보험 1억 피플라이프', date: '2024.03.04', url: 'https://tnjtaboola.co.kr/intro/121710306671/' }
+        ]
+    },
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
+        title: '모모성형외과 상담 랜딩 5종',
+        desc: '남성 모발이식 상담 신청 랜딩페이지 시리즈입니다.',
+        sub: [
+            { title: '남성 모발이식 5', date: '2025.09.02', url: '../tnjbiz/8001756872362/' },
+            { title: '남성 모발이식 4', date: '2025.09.02', url: '../tnjbiz/8011756872376/' },
+            { title: '남성 모발이식 3', date: '2025.09.02', url: '../tnjbiz/7991756872343/' },
+            { title: '남성 모발이식 2', date: '2025.08.29', url: '../tnjbiz/7961756361750/' },
+            { title: '남성 모발이식 1', date: '2025.08.21', url: 'https://tnjtaboola.co.kr/intro/451755584031/' }
+        ]
+    },
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '디자인, 퍼블리싱',
+        title: '상조 상담 랜딩 4종',
+        desc: '상조 상담 신청 랜딩페이지입니다.',
+        sub: [
+            { title: '상조 랜딩 4', date: '2024.06.07', url: 'https://thedbpro.co.kr/intro/6791718077783/' },
+            { title: '상조 랜딩 3', date: '2024.05.28', url: 'https://thedbpro.co.kr/intro/6771716867573/' },
+            { title: '상조 랜딩 2', date: '2024.05.16', url: 'https://thedbpro.co.kr/intro/6751715845637/' },
+            { title: '상조 랜딩 1', date: '2024.02.20', url: 'https://thedbpro.co.kr/intro/6741715845618/' }
+        ]
+    },
+    {
+        filter: 'tnj', company: '티앤제이비즈', kind: '구축, 수정',
+        title: '자사, 파트너 사이트',
+        desc: '회사와 파트너 사이트를 만들거나 고치고, 번역본을 반영했습니다.',
+        sub: [
+            { title: '바른비즈 랜딩페이지', date: '2026.04.06', url: 'https://bareunbiz.co.kr/basic' },
+            { title: '한경비즈', date: '2025.04.09', url: 'https://www.hankyungbiz.co.kr/' },
+            { title: 'T&JT 사이트 수정, 번역', date: '2024.10.07', url: 'http://www.tnjt.co.kr/' }
+        ]
+    },
+    {
+        filter: 'mypass', company: '마이패스', kind: '퍼블리싱',
+        title: '대학 콘텐츠 솔루션',
+        desc: '기획서와 사내 디자이너 XD 시안으로 학생용 화면과 학교별 관리자 화면을 구현했습니다.',
+        period: '2022.03 ~ 2023.03', detail: 'solution'
+    },
+    {
+        filter: 'mypass', company: '마이패스', kind: '퍼블리싱, 데이터 출력',
+        title: '독한소방 교수님 소개 페이지',
+        desc: '교수님 소개 화면을 퍼블리싱하고, PHP와 MySQL로 카테고리에 맞는 교수님 데이터를 불러오게 했습니다.',
+        period: '2021.04 ~ 2021.06', url: 'https://sobang.dokgong.com/professor'
+    },
+    {
+        filter: 'team', company: '팀 프로젝트', kind: '프론트엔드',
+        title: '과일 MBTI 테스트',
+        desc: '4명이 함께한 사이드 프로젝트에서 프론트엔드를 맡았습니다. Figma 시안을 보고 구현하고, Git으로 커밋과 코드 리뷰를 했습니다.',
+        period: '2022.11 ~ 2022.12', url: 'https://fruitmbti.pages.dev/'
+    }
+];

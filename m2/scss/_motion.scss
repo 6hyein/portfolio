@@ -1,34 +1,25 @@
 @use "variables" as *;
 
-@keyframes marqueeLeft {
-    from { transform: translateX(0); }
-    to { transform: translateX(-33.333%); }
+@keyframes marq {
+    to { transform: translateX(-50%); }
 }
 
-@keyframes marqueeRight {
-    from { transform: translateX(-33.333%); }
-    to { transform: translateX(0); }
+@keyframes lineUp {
+    to { transform: translateY(0); }
 }
 
-@keyframes accentBar {
-    0%, 58%, 100% { transform: scaleX(.12); opacity: .08; }
-    72% { transform: scaleX(1); opacity: .22; }
+@keyframes markerFill {
+    to { background-size: 100% 100%; }
 }
 
-@keyframes accentLetter {
-    0%, 64%, 100% { color: $red; transform: translateY(0); }
-    72% { color: $black; transform: translateY(-.05em); }
-    80% { color: $red; transform: translateY(0); }
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
 }
 
-@keyframes copyText {
-    0%, 64%, 100% { color: $black; }
-    74%, 88% { color: $red; }
-}
-
-@keyframes copyLine {
-    0%, 64%, 100% { transform: scaleX(0); }
-    74%, 88% { transform: scaleX(1); }
+@keyframes scrollLine {
+    from { background-position: 0 100%; }
+    to { background-position: 0 -100%; }
 }
 
 @keyframes sweepA {
@@ -55,8 +46,14 @@
     }
 
     .reveal,
-    .work {
+    .hero__line > span,
+    .hero__stats li,
+    .hero__mail {
         opacity: 1;
         transform: none;
+    }
+
+    .hero mark {
+        background-size: 100% 100%;
     }
 }

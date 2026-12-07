@@ -8,8 +8,8 @@
     top: 0;
     width: 100%;
     height: var(--nav-h);
-    background: rgba(255, 255, 255, .92);
-    border-bottom: 1px solid rgba(0, 0, 0, .08);
+    background: rgba(255, 255, 255, .9);
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
 
@@ -28,66 +28,60 @@
         gap: 24px;
 
         @include mq(tablet) {
-            padding: 14px 20px;
+            padding: 14px 20px 10px;
             flex-direction: column;
             align-items: flex-start;
-            gap: 12px;
+            gap: 10px;
         }
     }
 
     &__menu {
         display: flex;
-        gap: 8px;
+        align-items: center;
+        gap: 30px;
 
         a {
-            @include pill;
-            @include pill-hover;
+            @include line-hover;
             font-family: $font-display;
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: .06em;
-
-            &.is-active {
-                background: $black;
-                border-color: $black;
-                color: $white;
-            }
+            font-size: 15px;
+            font-weight: 500;
+            white-space: nowrap;
         }
 
         .nav__mail {
-            background: $red;
-            border-color: $red;
-            color: $white;
+            color: $red;
+            font-weight: 700;
         }
 
         // 모바일: 메뉴를 가로로 밀어서 보기
         @include mq(tablet) {
             width: 100%;
+            gap: 22px;
             overflow-x: auto;
-            padding-bottom: 2px;
+            padding-bottom: 6px;
 
             a {
                 flex: 0 0 auto;
-                height: 34px;
-                padding: 0 14px;
-                font-size: 11px;
+                font-size: 14px;
             }
         }
     }
 }
 
 .brand {
-    font-family: $font-display;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
     font-size: 20px;
-    font-weight: 900;
-    letter-spacing: -.02em;
+    font-weight: 800;
+    letter-spacing: -.03em;
     white-space: nowrap;
 
     span {
-        margin-left: 10px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: .16em;
+        font-family: $font-display;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0;
         color: $red;
     }
 }

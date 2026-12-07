@@ -2,44 +2,104 @@
     'use strict';
 
     var works = window.WORKS || [];
-    var grid = document.getElementById('worksGrid');
-    var summary = document.getElementById('worksSummary');
+    var archive = window.ARCHIVE || [];
+    var featuredBox = document.getElementById('featured');
+    var archiveGrid = document.getElementById('archiveGrid');
+    var archivePager = document.getElementById('archivePager');
+    var summary = document.getElementById('archiveSummary');
     var filterBtns = document.querySelectorAll('.filter button');
     var page = document.getElementById('list');
     var sweep = document.querySelector('.sweep');
     var detail = document.getElementById('detail');
     var controls = document.getElementById('detailControls');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var PER_PAGE = 6;
     var current = -1;
     var lastTrigger = null;
     var visible = works.slice();
+    var archiveFilter = 'all';
+    var archivePage = 1;
 
     function esc(str) {
         return String(str == null ? '' : str)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    /* ---------- 카드 목록 ---------- */
-    function renderCards() {
-        grid.innerHTML = works.map(function (w) {
-            return '<li data-filter="' + w.filter + '">' +
-                '<button type="button" class="work" data-id="' + w.id + '" aria-label="' + esc(w.company + ' ' + w.title + ' 자세히 보기') + '">' +
-                    '<span class="work__thumb"><img src="' + w.thumb + '" alt="" loading="lazy"></span>' +
-                    (w.featured ? '<span class="work__badge">MAIN</span>' : '') +
-                    '<span class="work__hover" aria-hidden="true"><b>RESULT</b><span>' + esc(w.cardResult) + '</span></span>' +
-                    '<span class="work__open" aria-hidden="true">OPEN</span>' +
-                    '<span class="work__bottom">' +
-                        '<small>' + esc(w.company) + '<em>' + esc(w.year) + '</em></small>' +
-                        '<strong>' + esc(w.title) + '</strong>' +
-                        '<span class="work__role">' + esc(w.cardRole) + '</span>' +
-                    '</span>' +
-                '</button></li>';
-        }).join('');
-        updateSummary();
+    function findWork(id) {
+        return works.filter(function (w) { return w.id === id; })[0];
     }
 
-    function updateSummary() {
-        summary.textContent = '총 ' + visible.length + '개 프로젝트';
+    function siteLink(url, label) {
+        return '<a class="link-site" href="' + esc(url) + '" target="_blank" rel="noopener">' + (label || '사이트 보기') +
+            ' <span aria-hidden="true">↗</span><span class="blind"> (새 창)</span></a>';
+    }
+
+    /* ---------- 주요 프로젝트 ---------- */
+    function renderFeatured() {
+        featuredBox.innerHTML = works.filter(function (w) { return w.featured; }).map(function (w, i) {
+            return '<article class="feat reveal" aria-labelledby="feat-' + w.id + '">' +
+                '<button type="button" class="feat__shot" data-open="' + w.id + '" tabindex="-1" aria-hidden="true">' +
+                    '<img src="' + w.thumb + '" alt="" loading="lazy">' +
+                    '<span class="feat__view">자세히 보기</span>' +
+                '</button>' +
+                '<div class="feat__text">' +
+                    '<p class="feat__no">0' + (i + 1) + '</p>' +
+                    '<p class="feat__meta">' + esc(w.company) + '<span>' + esc(w.period || w.year) + '</span></p>' +
+                    '<h3 class="feat__title" id="feat-' + w.id + '">' + esc(w.title) + '</h3>' +
+                    '<p class="feat__role">' + esc(w.cardRole) + '</p>' +
+                    '<p class="feat__result">' + esc(w.cardResult) + '</p>' +
+                    '<p class="feat__tags">' + (w.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</p>' +
+                    '<div class="feat__actions">' +
+                        '<button type="button" class="btn-detail" data-open="' + w.id + '">자세히 보기 <span aria-hidden="true">→</span></button>' +
+                        (w.url ? siteLink(w.url) : '') +
+                    '</div>' +
+                '</div>' +
+            '</article>';
+        }).join('');
+    }
+
+    /* ---------- 전체 프로젝트 아카이브 ---------- */
+    function renderArchive(animate) {
+        var list = archive.filter(function (a) { return archiveFilter === 'all' || a.filter === archiveFilter; });
+        var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+        if (archivePage > pages) archivePage = pages;
+        var start = (archivePage - 1) * PER_PAGE;
+
+        archiveGrid.innerHTML = list.slice(start, start + PER_PAGE).map(function (a, i) {
+            var sub = '';
+            if (a.sub) {
+                sub = '<ul class="arc__sub">' + a.sub.map(function (s) {
+                    return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener"><span>' + esc(s.title) +
+                        '<span class="blind"> (새 창)</span></span><time>' + esc(s.date) + '</time></a></li>';
+                }).join('') + '</ul>';
+            }
+            var actions = '';
+            if (a.detail) actions += '<button type="button" class="btn-detail" data-open="' + a.detail + '">자세히 보기 <span aria-hidden="true">→</span></button>';
+            if (a.url) actions += siteLink(a.url);
+            return '<li class="arc" style="--d:' + (i * 0.06) + 's">' +
+                '<p class="arc__top"><span class="arc__company arc__company--' + a.filter + '">' + esc(a.company) + '</span>' +
+                    '<span class="arc__kind">' + esc(a.kind) + '</span></p>' +
+                '<h3 class="arc__title">' + esc(a.title) + '</h3>' +
+                '<p class="arc__desc">' + esc(a.desc) + '</p>' +
+                (a.period ? '<p class="arc__period">' + esc(a.period) + '</p>' : '') +
+                sub +
+                (actions ? '<div class="arc__actions">' + actions + '</div>' : '') +
+            '</li>';
+        }).join('');
+
+        if (animate && !reduce) {
+            archiveGrid.classList.remove('is-anim');
+            void archiveGrid.offsetWidth;
+            archiveGrid.classList.add('is-anim');
+        }
+
+        summary.textContent = '총 ' + list.length + '개 항목' + (pages > 1 ? ', ' + archivePage + ' / ' + pages + '쪽' : '');
+
+        archivePager.innerHTML = pages > 1 ? Array.apply(null, Array(pages)).map(function (_, i) {
+            var n = i + 1;
+            return '<button type="button" data-page="' + n + '"' + (n === archivePage ? ' class="is-active" aria-current="page"' : '') +
+                ' aria-label="' + n + '페이지">' + n + '</button>';
+        }).join('') : '';
     }
 
     function setFilter(key) {
@@ -48,18 +108,9 @@
             b.classList.toggle('is-active', on);
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
-        visible = works.filter(function (w) { return key === 'all' || w.filter === key; });
-        grid.querySelectorAll('li').forEach(function (li) {
-            var show = key === 'all' || li.getAttribute('data-filter') === key;
-            li.hidden = !show;
-            var card = li.querySelector('.work');
-            if (show) {
-                card.classList.remove('is-in');
-                void card.offsetWidth;
-                card.classList.add('is-in');
-            }
-        });
-        updateSummary();
+        archiveFilter = key;
+        archivePage = 1;
+        renderArchive(true);
     }
 
     /* ---------- 상세 채우기 ---------- */
@@ -140,9 +191,8 @@
     }
 
     function open(id, trigger) {
-        var w = works.filter(function (x) { return x.id === id; })[0];
+        var w = findWork(id);
         if (!w) return;
-        if (visible.indexOf(w) < 0) visible = works.slice();
         lastTrigger = trigger || null;
         current = visible.indexOf(w);
         fill(w);
@@ -174,8 +224,8 @@
             controls.hidden = true;
         }, reduce ? 0 : 650);
         history.replaceState(null, '', location.pathname + location.search + '#works');
-        var target = lastTrigger || grid.querySelector('[data-id="' + visible[current].id + '"]');
-        if (target) target.focus({ preventScroll: false });
+        var target = lastTrigger && document.body.contains(lastTrigger) ? lastTrigger : document.querySelector('[data-open="' + visible[current].id + '"]:not([tabindex])');
+        if (target) target.focus({ preventScroll: true });
     }
 
     function move(step) {
@@ -186,7 +236,7 @@
         runSweep();
         setTimeout(function () {
             fill(w);
-            lastTrigger = grid.querySelector('[data-id="' + w.id + '"]');
+            lastTrigger = document.querySelector('.btn-detail[data-open="' + w.id + '"]');
             history.replaceState(null, '', '#' + w.id);
             detail.classList.remove('is-switch');
             document.getElementById('detailTitle').focus({ preventScroll: true });
@@ -194,11 +244,23 @@
     }
 
     /* ---------- 이벤트 ---------- */
-    renderCards();
+    renderFeatured();
+    renderArchive(false);
 
-    grid.addEventListener('click', function (e) {
-        var card = e.target.closest('.work');
-        if (card) open(card.getAttribute('data-id'), card);
+    document.addEventListener('click', function (e) {
+        var opener = e.target.closest('[data-open]');
+        if (opener) {
+            var btn = opener.classList.contains('btn-detail') ? opener
+                : opener.closest('.feat').querySelector('.btn-detail');
+            open(opener.getAttribute('data-open'), btn);
+            return;
+        }
+        var pg = e.target.closest('#archivePager button');
+        if (pg) {
+            archivePage = Number(pg.getAttribute('data-page'));
+            renderArchive(true);
+            document.getElementById('archive').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        }
     });
     filterBtns.forEach(function (b) {
         b.addEventListener('click', function () { setFilter(b.getAttribute('data-filter')); });
@@ -224,7 +286,7 @@
     });
 
     /* ---------- 스크롤 등장 ---------- */
-    var targets = document.querySelectorAll('.reveal, .work');
+    var targets = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window && !reduce) {
         var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (en) {
@@ -235,7 +297,6 @@
             });
         }, { rootMargin: '0px 0px -8% 0px' });
         targets.forEach(function (t, i) {
-            if (t.classList.contains('work')) t.style.transitionDelay = (i % 3) * 0.08 + 's';
             io.observe(t);
         });
     } else {
@@ -259,9 +320,25 @@
         });
     }
 
+    /* ---------- 첫 화면 숫자 올라가기 ---------- */
+    if (!reduce) {
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            var to = Number(el.getAttribute('data-count'));
+            var startAt = null;
+            el.textContent = '0';
+            function step(t) {
+                if (!startAt) startAt = t;
+                var p = Math.min(1, (t - startAt) / 1400);
+                el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(step);
+            }
+            setTimeout(function () { requestAnimationFrame(step); }, 700);
+        });
+    }
+
     /* ---------- 주소로 바로 열기 (#webtest 등) ---------- */
     var hash = location.hash.replace('#', '');
     if (hash && works.some(function (w) { return w.id === hash; })) {
-        open(hash, grid.querySelector('[data-id="' + hash + '"]'));
+        open(hash, document.querySelector('.btn-detail[data-open="' + hash + '"]'));
     }
 })();

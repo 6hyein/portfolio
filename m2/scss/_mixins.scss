@@ -21,31 +21,36 @@
     border: 0;
 }
 
-// 둥근 알약 모양 버튼 (메뉴, 필터)
-@mixin pill($h: 38px, $px: 17px) {
-    height: $h;
-    padding: 0 $px;
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid rgba(0, 0, 0, .14);
-    border-radius: 999px;
-    white-space: nowrap;
-    transition: .28s $ease;
-}
+// 글자 아래 빨간 선이 왼쪽부터 그어지는 hover
+@mixin line-hover($color: $red, $h: 2px) {
+    position: relative;
 
-// 검은 배경으로 바뀌는 hover
-@mixin pill-hover {
-    &:hover {
-        background: $black;
-        border-color: $black;
-        color: $white;
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -4px;
+        height: $h;
+        background: $color;
+        transform: scaleX(0);
+        transform-origin: right center;
+        transition: transform .45s $ease;
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &.is-active::after {
+        transform: scaleX(1);
+        transform-origin: left center;
     }
 }
 
 // 영문 작은 제목 (ABOUT, WORKS 등)
-@mixin label-en($size: 12px) {
+@mixin label-en($size: 13px) {
     font-family: $font-display;
     font-size: $size;
-    font-weight: 800;
-    letter-spacing: .18em;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }

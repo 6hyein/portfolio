@@ -36,15 +36,239 @@
     }
 }
 
+// 공통 버튼
+.btn-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 20px;
+    border-radius: 4px;
+    background: $black;
+    color: $white;
+    font-size: 15px;
+    font-weight: 700;
+    transition: background .3s $ease;
+
+    span {
+        transition: transform .3s $ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: $red;
+
+        span {
+            transform: translateX(4px);
+        }
+    }
+}
+
+.link-site {
+    @include line-hover;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+// 주요 프로젝트
 .works {
-    padding: 80px 0 120px;
+    padding: 90px 0 120px;
 
     &__head {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
         gap: 24px;
-        margin-bottom: 30px;
+        margin-bottom: 56px;
+        padding-bottom: 22px;
+        border-bottom: 2px solid $black;
+
+        @include mq(tablet) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+    }
+
+    &__lead {
+        color: $muted;
+        font-size: 16px;
+    }
+}
+
+.featured {
+    display: grid;
+    gap: 90px;
+
+    @include mq(tablet) {
+        gap: 64px;
+    }
+}
+
+.feat {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 60px;
+    align-items: center;
+
+    // 짝수 번째는 사진과 글 위치를 바꿈
+    &:nth-child(even) {
+        .feat__shot {
+            order: 2;
+        }
+    }
+
+    @include mq(tablet) {
+        grid-template-columns: 1fr;
+        gap: 26px;
+
+        &:nth-child(even) .feat__shot {
+            order: 0;
+        }
+    }
+
+    &__shot {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        padding: 0;
+        overflow: hidden;
+        background: $soft;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: transform 1.2s $ease;
+        }
+    }
+
+    // 사진 아래에서 올라오는 검은 띠
+    &__view {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 16px 22px;
+        background: rgba($black, .88);
+        color: $white;
+        font-size: 15px;
+        font-weight: 700;
+        text-align: left;
+        transform: translateY(100%);
+        transition: transform .45s $ease;
+
+        &::after {
+            content: "→";
+            float: right;
+            color: $red;
+        }
+    }
+
+    &__shot:hover {
+        img {
+            transform: scale(1.04);
+        }
+
+        .feat__view {
+            transform: none;
+        }
+    }
+
+    &__no {
+        font-family: $font-display;
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -.04em;
+        color: transparent;
+        -webkit-text-stroke: 1px $red;
+
+        @include mq(mobile) {
+            font-size: 48px;
+        }
+    }
+
+    &__meta {
+        margin-top: 20px;
+        color: $red;
+        font-size: 14px;
+        font-weight: 700;
+
+        span {
+            margin-left: 12px;
+            color: $muted;
+            font-weight: 500;
+        }
+    }
+
+    &__title {
+        margin-top: 8px;
+        font-size: clamp(24px, 2.4vw, 32px);
+        line-height: 1.35;
+        letter-spacing: -.04em;
+    }
+
+    &__role {
+        margin-top: 12px;
+        color: $muted;
+        font-size: 15px;
+    }
+
+    &__result {
+        margin-top: 18px;
+        padding-left: 16px;
+        border-left: 3px solid $red;
+        font-size: 18px;
+        line-height: 1.65;
+
+        @include mq(mobile) {
+            font-size: 16px;
+        }
+    }
+
+    &__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 22px;
+
+        span {
+            padding: 4px 10px;
+            border: 1px solid $line;
+            color: #444;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 24px;
+        margin-top: 30px;
+    }
+}
+
+// 전체 프로젝트 아카이브
+.archive {
+    padding: 110px 0;
+    background: $soft;
+
+    @include mq(tablet) {
+        padding: 76px 0;
+    }
+
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 36px;
 
         @include mq(tablet) {
             flex-direction: column;
@@ -54,14 +278,15 @@
 
     &__summary {
         margin-top: 8px;
-        color: #999;
-        font-size: 13px;
+        color: $muted;
+        font-size: 14px;
     }
 
     &__grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 26px;
+        gap: 20px;
+        align-items: start;
 
         @include mq(pc) {
             grid-template-columns: repeat(2, 1fr);
@@ -71,207 +296,192 @@
             grid-template-columns: 1fr;
         }
 
-        > li[hidden] {
-            display: none;
+        &.is-anim .arc {
+            animation: fadeUp .6s $ease both;
+            animation-delay: var(--d, 0s);
         }
     }
 }
 
+// 회사별 보기: 밑줄 탭
 .filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px 24px;
 
     button {
-        @include pill(38px, 18px);
-        @include pill-hover;
-        font-size: 13px;
-        font-weight: 700;
+        @include line-hover;
+        padding: 6px 0;
+        color: $muted;
+        font-size: 15px;
+        font-weight: 600;
+        transition: color .3s;
+
+        &:hover,
+        &.is-active {
+            color: $black;
+        }
 
         &.is-active {
-            background: $red;
-            border-color: $red;
-            color: $white;
+            font-weight: 800;
         }
     }
 }
 
-// 프로젝트 카드
-.work {
-    $bottom-h: 150px;
-
+// 아카이브 카드
+.arc {
     position: relative;
-    display: block;
-    width: 100%;
-    height: 470px;
-    padding: 0;
-    text-align: left;
-    background: #f2f2f2;
-    overflow: hidden;
-    border-radius: 0;
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity .6s $ease, transform .6s $ease, border-radius .5s $ease, box-shadow .5s $ease;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 26px 26px;
+    background: $white;
+    border: 1px solid $line;
+    transition: transform .4s $ease, box-shadow .4s $ease;
 
-    @include mq(mobile) {
-        height: 440px;
-    }
-
-    &.is-in {
-        opacity: 1;
-        transform: none;
-    }
-
-    &__thumb {
+    // 위쪽 빨간 선이 왼쪽부터 채워짐
+    &::before {
+        content: "";
         position: absolute;
-        inset: 0 0 $bottom-h 0;
-        overflow: hidden;
-        background: #ddd;
+        left: -1px;
+        right: -1px;
+        top: -1px;
+        height: 3px;
+        background: $red;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform .5s $ease;
+    }
 
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
-            transition: transform 1.05s $ease;
-        }
+    &:hover,
+    &:focus-within {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .07);
 
-        // hover 때 덮이는 빨간 막
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba($red, .88);
-            opacity: 0;
-            transition: .38s $ease;
+        &::before {
+            transform: scaleX(1);
         }
     }
 
-    &__hover {
-        position: absolute;
-        z-index: 2;
-        left: 26px;
-        right: 26px;
-        top: 26px;
-        color: $white;
-        opacity: 0;
-        transform: translateY(12px);
-        transition: .36s $ease;
-
-        b {
-            display: block;
-            margin-bottom: 14px;
-            font-family: $font-display;
-            font-size: 12px;
-            letter-spacing: .14em;
-        }
-
-        span {
-            display: block;
-            font-size: 16px;
-            line-height: 1.6;
-        }
+    &__top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
     }
 
-    &__open {
-        position: absolute;
-        z-index: 3;
-        right: 22px;
-        bottom: $bottom-h + 22px;
-        width: 66px;
-        height: 66px;
-        border-radius: 50%;
-        background: $white;
-        color: $black;
-        display: grid;
-        place-items: center;
+    &__company {
+        font-weight: 800;
+
+        &--tnj { color: $red; }
+        &--mypass { color: #2f3f63; }
+        &--team { color: #3b5f3a; }
+    }
+
+    &__kind {
+        color: $muted;
+    }
+
+    &__title {
+        margin-top: 12px;
+        font-size: 20px;
+        line-height: 1.4;
+        letter-spacing: -.03em;
+    }
+
+    &__desc {
+        margin-top: 10px;
+        color: #444;
+        font-size: 15px;
+        line-height: 1.65;
+    }
+
+    &__period {
+        margin-top: 12px;
         font-family: $font-display;
-        font-size: 11px;
-        font-weight: 900;
-        opacity: 0;
-        transform: scale(.76);
-        transition: .36s $ease;
+        color: $muted;
+        font-size: 14px;
     }
 
-    &__bottom {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: $bottom-h;
-        padding: 18px 22px;
-        background: $white;
+    // 묶음 안의 개별 페이지 목록
+    &__sub {
+        max-height: 196px;
+        margin-top: 16px;
+        padding: 6px;
+        overflow-y: auto;
+        background: $soft;
+        scrollbar-width: thin;
 
-        small {
+        a {
             display: flex;
             justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 8px;
-            color: $red;
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: .04em;
+            gap: 10px;
+            padding: 7px 8px;
+            font-size: 14px;
+            transition: background .2s, color .2s;
 
-            em {
-                font-style: normal;
-                color: $muted;
-                font-weight: 600;
+            &:hover,
+            &:focus-visible {
+                background: rgba($red, .08);
+                color: $red;
             }
         }
 
-        strong {
-            display: block;
-            font-size: 19px;
-            line-height: 1.3;
-            letter-spacing: -.04em;
+        li + li {
+            border-top: 1px solid $line;
+        }
+
+        time {
+            flex: 0 0 auto;
+            font-family: $font-display;
+            color: $muted;
+            font-size: 13px;
         }
     }
 
-    &__role {
-        display: block;
-        margin-top: 8px;
-        color: $muted;
-        font-size: 14px;
-        line-height: 1.5;
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 20px;
+        margin-top: 22px;
+
+        .btn-detail {
+            height: 40px;
+            padding: 0 16px;
+            font-size: 14px;
+        }
+    }
+}
+
+// 아카이브 페이지 번호
+.pager {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 40px;
+
+    &:empty {
+        display: none;
     }
 
-    &__badge {
-        position: absolute;
-        z-index: 2;
-        left: 16px;
-        top: 16px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        background: $black;
-        color: $white;
+    button {
+        width: 40px;
+        height: 40px;
+        border: 1px solid $line;
+        background: $white;
         font-family: $font-display;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: .1em;
-    }
+        font-size: 15px;
+        font-weight: 500;
+        transition: .25s;
 
-    // 마우스를 올리거나 키보드로 들어왔을 때
-    &:hover,
-    &:focus-visible {
-        border-radius: 34px 0 34px 0;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, .12);
-
-        .work__thumb img {
-            transform: scale(1.06);
+        &:hover {
+            border-color: $black;
         }
 
-        .work__thumb::after,
-        .work__hover {
-            opacity: 1;
-        }
-
-        .work__hover {
-            transform: none;
-        }
-
-        .work__open {
-            opacity: 1;
-            transform: scale(1);
+        &.is-active {
+            background: $black;
+            border-color: $black;
+            color: $white;
         }
     }
 }
