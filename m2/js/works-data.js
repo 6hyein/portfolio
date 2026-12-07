@@ -146,7 +146,7 @@ window.WORKS = [
         ],
         results: [],
         captures: [
-            { src: '../../images/preview_tnjad.png', alt: 'T&J AD 병원 마케팅 랜딩페이지 화면', label: '랜딩 화면', narrow: true }
+            { src: '../images/preview_tnjad.png', alt: 'T&J AD 병원 마케팅 랜딩페이지 화면', label: '랜딩 화면', wide: true }
         ]
     },
     {
