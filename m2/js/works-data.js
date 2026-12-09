@@ -54,7 +54,7 @@ window.WORKS = [
         featured: true,
         title: '웹테스트+ 온라인 모의고사',
         cardRole: '기획서와 외주 디자이너 시안으로 수험생 화면 전체 구현',
-        cardResult: '1~2일 걸리던 성적 산출을 시험 종료 즉시로 바꾼 응시 화면을 새로 만들었습니다.',
+        cardResult: '정해진 채점일을 기다려야 했던 성적을 시험 종료 즉시 볼 수 있게 바꾼 응시 화면을 새로 만들었습니다.',
         thumb: '../musign/images/works/webtest.jpg',
         screen: '../musign/images/works/webtest.jpg',
         url: 'https://job.dokgong.com/webtest/sample',
@@ -63,7 +63,7 @@ window.WORKS = [
         role: '기획서와 외주 디자이너의 PC, 모바일 시안을 받아 수험생 화면 전체를 새로 구현',
         team: '사수(기획, 관리자 문제은행 등록), 외주 디자이너(전체 화면 시안)',
         tags: ['HTML5', 'CSS3', 'JavaScript', 'jQuery', 'AJAX', 'Chart.js', '@media print'],
-        situation: '종이 OMR 카드를 리더기로 읽고 엑셀로 채점해서 성적이 나오기까지 1~2일이 걸렸습니다. 수험생은 PC, 태블릿, 모바일을 섞어 쓰기 때문에 어떤 기기에서도 응시할 수 있는 화면이 필요했습니다.',
+        situation: '종이 OMR 카드를 리더기로 읽어 엑셀로 옮긴 뒤, 다른 학교 시험과 강의 일정이 끝나고 채점일을 따로 잡아야 해서 성적을 바로 받을 수 없었습니다. 수험생은 PC, 태블릿, 모바일을 섞어 쓰기 때문에 어떤 기기에서도 응시할 수 있는 화면이 필요했습니다.',
         actions: [
             '기획서에 있던 화면설정을 가장 먼저 만들었습니다. 글자 크기, 글씨체, 라이트와 다크 모드, 종료 알림, OMR 위치, 1단과 2단, 전체화면 등 10가지를 수험생별로 저장합니다.',
             'OMR 슬라이더는 translate3d와 터치 이벤트로 직접 만들고, 화면 크기와 OMR 위치에 따라 한 장에 들어가는 문항 수를 다르게 묶었습니다.',
@@ -74,7 +74,7 @@ window.WORKS = [
             '학교에 내는 성적표라 @media print로 필요 없는 요소를 숨기고 차트 크기를 고정해 A4에 맞췄습니다.'
         ],
         results: [
-            '성적이 나오기까지 1~2일 걸리던 과정이 시험 종료 즉시로 바뀌었습니다.',
+            '정해진 채점일을 기다려야 했던 성적이 시험 종료 즉시 나오게 바뀌었습니다.',
             '대학 학과 단위 위탁 모의고사로 판매, 운영됐습니다(회당 약 100명 내외).'
         ],
         code: '// 스크롤 위치에 따라 OMR 슬라이드 이동\n$(document).scroll(function(){\n    var scrollBottom = $(document).scrollTop() + $(window).height() / 2;\n    for (key in arrExam) {\n        if (arrExam[key] <= scrollBottom && arrExam[key] + arrExamHeight[key] > scrollBottom) {\n            var idxDl = $(\'.examPaper .omr dl\').eq(key).parent(\'.box\').parent(\'article\').index();\n            if (oldIdxDl != idxDl) {\n                $(\'.slide_pagination li\').eq(idxDl).trigger(\'click\');\n            }\n        }\n    }\n});',
