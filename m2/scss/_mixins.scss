@@ -46,6 +46,25 @@
     }
 }
 
+// 입체 버튼: 아래쪽 두께가 있고 hover 하면 눌림
+// $base는 원래 있던 transform(가운데 정렬 등)
+@mixin press($edge, $depth: 5px, $base: null, $soft: 0 12px 26px rgba(0, 0, 0, .16)) {
+    transform: $base;
+    box-shadow: 0 $depth 0 $edge, $soft;
+    transition: transform .16s ease, box-shadow .16s ease;
+
+    &:hover,
+    &:focus-visible {
+        transform: $base translateY($depth - 2px);
+        box-shadow: 0 2px 0 $edge, 0 4px 10px rgba(0, 0, 0, .12);
+    }
+
+    &:active {
+        transform: $base translateY($depth);
+        box-shadow: 0 0 0 $edge, 0 2px 6px rgba(0, 0, 0, .1);
+    }
+}
+
 // 영문 작은 제목 (ABOUT, WORKS 등)
 @mixin label-en($size: 13px) {
     font-family: $font-display;

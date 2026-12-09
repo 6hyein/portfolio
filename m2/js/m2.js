@@ -9,7 +9,7 @@
     var summary = document.getElementById('archiveSummary');
     var filterBtns = document.querySelectorAll('.filter button');
     var page = document.getElementById('list');
-    var sweep = document.querySelector('.sweep');
+    var tiles = document.querySelector('.tiles');
     var detail = document.getElementById('detail');
     var controls = document.getElementById('detailControls');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -191,7 +191,7 @@
 
     function fill(w) {
         detail.style.setProperty('--theme', w.theme || '#243f85');
-        sweep.style.setProperty('--theme', w.theme || '#b8322f');
+        tiles.style.setProperty('--theme', w.theme || '#b8322f');
         detail.classList.toggle('is-mobile', w.type === 'mobile');
         detail.classList.toggle('is-cards', w.type === 'cards');
         document.getElementById('detailFan').innerHTML = (w.heroCards || []).map(function (src) {
@@ -272,11 +272,30 @@
     }
 
     /* ---------- 열기, 닫기, 이동 ---------- */
+    // 격자 칸 만들기: 칸마다 가로(h), 세로(v)를 번갈아 주고, 체크무늬 순서로 시간차
+    function buildTiles() {
+        var mobile = window.matchMedia('(max-width: 600px)').matches;
+        var cols = mobile ? 3 : 6;
+        var rows = mobile ? 5 : 4;
+        if (tiles.getAttribute('data-cols') === String(cols)) return;
+        var html = '';
+        for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+                var odd = (r + c) % 2;
+                var delay = odd * 0.12 + c * 0.03;
+                html += '<span class="' + (odd ? 'v' : 'h') + (odd ? ' is-dark' : '') + '" style="--d:' + delay.toFixed(2) + 's"></span>';
+            }
+        }
+        tiles.innerHTML = html;
+        tiles.setAttribute('data-cols', cols);
+    }
+
     function runSweep() {
         if (reduce) return;
-        sweep.classList.remove('run');
-        void sweep.offsetWidth;
-        sweep.classList.add('run');
+        buildTiles();
+        tiles.classList.remove('run');
+        void tiles.offsetWidth;
+        tiles.classList.add('run');
     }
 
     function open(id, trigger) {
@@ -313,7 +332,7 @@
         setTimeout(function () {
             detail.hidden = true;
             controls.hidden = true;
-        }, reduce ? 0 : 650);
+        }, reduce ? 0 : 800);
         history.replaceState(null, '', location.pathname + location.search + '#works');
         var target = lastTrigger && document.body.contains(lastTrigger) ? lastTrigger : document.querySelector('[data-open="' + visible[current].id + '"]:not([tabindex])');
         if (target) target.focus({ preventScroll: true });
@@ -357,6 +376,7 @@
         b.addEventListener('click', function () { setFilter(b.getAttribute('data-filter')); });
     });
     document.getElementById('detailClose').addEventListener('click', close);
+    document.getElementById('detailX').addEventListener('click', close);
     document.getElementById('detailSite').addEventListener('click', function (e) {
         if (this.getAttribute('href') !== '#detailCaptures') return;
         e.preventDefault();
