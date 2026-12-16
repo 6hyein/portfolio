@@ -246,7 +246,7 @@
   // 문제가 있으면 { msg, focus } 를 돌려준다
   function validate(q, a, $card) {
     if (q.required && (!a || a.value == null)) {
-      return { msg: q.style === 'slider' ? '손잡이를 움직여 점수를 골라 주세요.' : '응답을 골라 주세요.', focus: $card.find('input').first() };
+      return { msg: q.style === 'slider' ? '원을 움직여 점수를 골라 주세요.' : '응답을 골라 주세요.', focus: $card.find('input').first() };
     }
     if (q.type === 'multi' && a && a.values.indexOf('etc') > -1 && !a.other) {
       return { msg: '기타 내용을 적어 주세요.', focus: $card.find('.other') };
@@ -536,13 +536,21 @@
       '<button type="button" class="btn btn-ghost" data-act="home">처음으로</button></div>';
   }
 
-  function renderStats() {
+ function renderStats() {
     $('.bar').prop('hidden', true);
     window.scrollTo(0, 0);
-    $stage.html(statsHead() + '<article class="qcard"><p class="empty">응답을 불러오는 중입니다.</p></article>');
-    var sample = $.ajax({ url: 'data/sample.json', dataType: 'json', cache: false });
+    $stage.html(
+      statsHead() +
+      '<article class="qcard">' +
+        '<div class="loading" role="status">' +
+          '<span class="spinner" aria-hidden="true"></span>' +
+          '<p class="empty">응답을 불러오는 중입니다<span class="dots" aria-hidden="true"></span></p>' +
+        '</div>' +
+      '</article>'
+    );
+    var sample = $.ajax({ url: 'data/sample.json', dataType: 'json', cache: false, timeout: 10000 });
     var real = survey.endpoint
-      ? fetch(survey.endpoint + '?action=stats').then(function (res) { return res.json(); }).then(function (d) { return d && d.ok ? normalizeReal(d) : null; }, function () { return null; })
+      ? fetch(survey.endpoint + '?action=stats', { signal: AbortSignal.timeout(10000) }).then(function (res) { return res.json(); }).then(function (d) { return d && d.ok ? normalizeReal(d) : null; }, function () { return null; })
       : Promise.resolve(null);
     Promise.all([sample, real]).then(function (res) {
       statsCache = { sample: aggregateRows(res[0].rows), real: res[1] };
