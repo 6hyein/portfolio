@@ -177,14 +177,8 @@
             (o.other ? otherInput(q, ans, on) : '') + '</div>';
         }).join('') + '</div><p class="count-note">' + values.length + ' / ' + q.max + '개 선택</p>';
       }
-      case 'scale5': {
-        return '<div class="scale">' + q.labels.map(function (label, i) {
-          var v = i + 1;
-          var id = name + '_' + v;
-          return '<div class="scale-item"><input type="radio" id="' + id + '" name="' + name + '" value="' + v + '"' + (ans.value === v ? ' checked' : '') + '>' +
-            '<label for="' + id + '"><span class="scale-num">' + v + '</span><span class="scale-label">' + esc(label) + '</span></label></div>';
-        }).join('') + '</div>';
-      }
+      case 'scale5':
+        return renderScale(q, ans, name);
       case 'matrix': {
         var rowsAns = ans.rows || {};
         var head = '<tr><th scope="col">기술</th>' + q.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr>';
@@ -206,6 +200,48 @@
       }
     }
     return '';
+  }
+
+  /*
+   * 5점 척도는 값(1~5)은 같고 보여주는 방식만 다르다. 문항 JSON 의 style 로 고른다.
+   * cards: 번호와 문구가 든 카드 / circles: 크기가 다른 원 / slider: 막대형
+   * numbers: 번호 버튼 한 줄 / list: 5지선다 목록
+   */
+  function renderScale(q, ans, name) {
+    var labels = q.labels;
+    var radio = function (v, inner, cls) {
+      var id = name + '_' + v;
+      return '<div class="' + cls + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + v + '"' + (ans.value === v ? ' checked' : '') + '>' +
+        '<label for="' + id + '">' + inner + '</label></div>';
+    };
+    switch (q.style) {
+      case 'circles':
+        return '<div class="scale-circles"><span class="sc-end sc-neg">' + esc(labels[0]) + '</span><div class="sc-row">' +
+          labels.map(function (label, i) {
+            return radio(i + 1, '<span class="sr-only">' + (i + 1) + '점 ' + esc(label) + '</span>', 'sc-item sc-' + (i + 1));
+          }).join('') + '</div><span class="sc-end sc-pos">' + esc(labels[labels.length - 1]) + '</span></div>';
+      case 'slider': {
+        var val = ans.value || 3;
+        return '<div class="scale-slider' + (ans.value ? ' is-touched' : '') + '">' +
+          '<p class="sl-bubble" aria-hidden="true">' + (ans.value ? val + '점 ' + esc(labels[val - 1]) : '손잡이를 움직여 주세요') + '</p>' +
+          '<input type="range" class="slider-input" min="1" max="5" step="1" value="' + val + '"' + (ans.value ? ' data-touched="1"' : '') +
+          ' aria-label="' + esc(q.title) + '" aria-valuetext="' + val + '점 ' + esc(labels[val - 1]) + '" style="--pct:' + ((val - 1) * 25) + '%">' +
+          '<div class="sl-ticks">' + labels.map(function (label, i) { return '<span>' + (i + 1) + '<br>' + esc(label) + '</span>'; }).join('') + '</div></div>';
+      }
+      case 'numbers':
+        return '<div class="scale-numbers"><div class="sn-row">' +
+          labels.map(function (label, i) {
+            return radio(i + 1, '<span class="sn-num">' + (i + 1) + '</span><span class="sr-only">' + esc(label) + '</span>', 'sn-item');
+          }).join('') + '</div><div class="sn-ends"><span>' + esc(labels[0]) + '</span><span>' + esc(labels[labels.length - 1]) + '</span></div></div>';
+      case 'list':
+        return '<div class="opts">' + labels.map(function (label, i) {
+          return radio(i + 1, (i + 1) + '. ' + esc(label), 'opt');
+        }).join('') + '</div>';
+      default:
+        return '<div class="scale">' + labels.map(function (label, i) {
+          return radio(i + 1, '<span class="scale-num">' + (i + 1) + '</span><span class="scale-label">' + esc(label) + '</span>', 'scale-item');
+        }).join('') + '</div>';
+    }
   }
 
   function otherInput(q, ans, enabled) {
@@ -235,6 +271,11 @@
         return values.length ? m : null;
       }
       case 'scale5': {
+        // 막대형은 손잡이를 한 번이라도 움직였을 때만 응답으로 본다 (처음 위치는 기본값일 뿐)
+        if (q.style === 'slider') {
+          var $r = $card.find('.slider-input');
+          return $r.attr('data-touched') ? { value: Number($r.val()) } : null;
+        }
         var v = $card.find('input[name="' + name + '"]:checked').val();
         return v ? { value: Number(v) } : null;
       }
@@ -511,7 +552,17 @@
     $stage.find('.count-note').text($stage.find('.opt input[type=checkbox]:checked').length + ' / ' + q.max + '개 선택');
   });
 
-  $stage.on('change', '.scale input, .matrix input', function () { $stage.find('.q-error').text(''); });
+  $stage.on('change', '.scale input, .scale-circles input, .scale-numbers input, .matrix input', function () { $stage.find('.q-error').text(''); });
+
+  // 막대형 척도: 움직이면 말풍선 문구와 채워진 막대 길이를 바꾼다
+  $stage.on('input change', '.slider-input', function () {
+    var q = survey.questions[state.index];
+    var v = Number(this.value);
+    var text = v + '점 ' + q.labels[v - 1];
+    $(this).attr({ 'data-touched': '1', 'aria-valuetext': text }).css('--pct', ((v - 1) * 25) + '%');
+    $(this).closest('.scale-slider').addClass('is-touched').find('.sl-bubble').text(text);
+    $stage.find('.q-error').text('');
+  });
 
   $stage.on('input', '.textarea', function () {
     $stage.find('.text-count').text(this.value.length);

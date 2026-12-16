@@ -73,7 +73,8 @@
         "그렇다",
         "매우 그렇다"
       ],
-      "required": true
+      "required": true,
+      "style": "circles"
     },
     {
       "id": "A2",
@@ -100,7 +101,8 @@
         "그렇다",
         "매우 그렇다"
       ],
-      "required": true
+      "required": true,
+      "style": "slider"
     },
     {
       "id": "A3",
@@ -128,7 +130,8 @@
         "그렇다",
         "매우 그렇다"
       ],
-      "required": true
+      "required": true,
+      "style": "numbers"
     },
     {
       "id": "A4",
@@ -155,7 +158,8 @@
         "그렇다",
         "매우 그렇다"
       ],
-      "required": true
+      "required": true,
+      "style": "list"
     },
     {
       "id": "A5",
@@ -188,7 +192,8 @@
         "그렇다",
         "매우 그렇다"
       ],
-      "required": true
+      "required": true,
+      "style": "cards"
     },
     {
       "id": "B1",
