@@ -8,9 +8,9 @@
 var SHEET_NAME = 'responses';
 
 // 시트 열 순서. KEYS 는 설문 JS 가 보내는 값의 이름, HEADERS 는 시트 첫 줄에 보일 이름
-var KEYS = ['mode', 'role', 'Q2', 'Q3', 'Q4', 'Q5', 'html', 'css', 'jquery', 'ajax', 'js',
+var KEYS = ['mode', 'role', 'Q2', 'Q3', 'Q5', 'html', 'css', 'jquery', 'ajax', 'js',
   'wants', 'wantsOther', 'first', 'final', 'comment', 'seconds', 'flags', 'total'];
-var HEADERS = ['받은 시각', '응답 방식', '응답자 구분', 'Q2 웹테스트', 'Q3 정답 검수', 'Q4 운영과 데이터', 'Q5 새로 만들기',
+var HEADERS = ['받은 시각', '응답 방식', '응답자 구분', 'Q2 웹테스트', 'Q3 정답 검수', 'Q5 새로 만들기',
   'HTML5', 'CSS3', 'jQuery', 'Ajax', 'JavaScript', 'Q7 더 듣고 싶은 경험', 'Q7 기타', 'Q8 가장 먼저', 'Q9 면접 의향',
   '한 줄 의견', '응답 시간(초)', '품질 확인', '종합 점수'];
 
@@ -34,7 +34,7 @@ function toCode_(key, text) {
   return text;   // 처음 영어 코드로 저장된 줄도 그대로 집계
 }
 
-var EXP = ['Q2', 'Q3', 'Q4', 'Q5'];
+var EXP = ['Q2', 'Q3', 'Q5'];
 var TECH = ['html', 'css', 'jquery', 'ajax', 'js'];
 
 // 값마다 받을 수 있는 형태. 정해진 값 밖이면 저장하지 않는다
