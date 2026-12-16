@@ -1,0 +1,203 @@
+/* 온라인 설문 데모 스타일: 모바일 기준으로 쓰고 넓은 화면에서 여백을 늘린다 */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root {
+  --blue: #1d63ed;
+  --blue-soft: #eaf1ff;
+  --ink: #1c2230;
+  --muted: #5d6576;
+  --line: #dfe3ea;
+  --bg: #f4f6fa;
+  --warn: #c2410c;
+  --warn-soft: #fff4ec;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', -apple-system, 'Malgun Gothic', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--blue); }
+button { font: inherit; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+
+.survey { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
+
+/* 머리글과 진행률 */
+.survey-head { margin-bottom: 16px; }
+.survey-kicker { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.survey-title { margin: 4px 0 14px; font-size: 20px; line-height: 1.4; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.progress-bar { display: block; width: 0; height: 100%; background: var(--blue); transition: width .3s ease; }
+.progress-text { min-height: 1.4em; margin: 6px 0 0; color: var(--muted); font-size: 13px; text-align: right; }
+
+/* 카드 */
+.stage:focus { outline: none; }
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 18px;
+  animation: fadeUp .25s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.lead { margin: 0 0 12px; font-size: 17px; }
+.intro-list { margin: 0 0 8px; padding-left: 18px; color: var(--muted); }
+
+.q-section { margin: 0 0 6px; color: var(--blue); font-size: 13px; font-weight: 700; }
+.q-title { margin: 0 0 8px; font-size: 19px; line-height: 1.45; }
+.req { color: var(--warn); }
+.q-desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.q-error { min-height: 1.5em; margin: 10px 0 0; color: var(--warn); font-size: 14px; font-weight: 500; }
+
+/* 근거 카드 */
+.evidence { margin: 0 0 18px; padding: 16px; background: var(--blue-soft); border-radius: 10px; }
+.ev-head { margin: 0 0 10px; font-weight: 700; }
+.ev-img { margin: 0 0 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.ev-list { margin: 0; padding-left: 18px; }
+.ev-list li + li { margin-top: 4px; }
+.ev-sub { margin: 14px 0 6px; font-size: 14px; font-weight: 700; }
+.ev-detail { font-size: 15px; color: #2a3346; }
+.ev-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.ev-link { margin: 12px 0 0; font-weight: 500; }
+
+/* 단일, 복수 선택 */
+.opts { display: grid; gap: 8px; }
+.opt { position: relative; }
+.opt input[type=radio],
+.opt input[type=checkbox] { position: absolute; opacity: 0; pointer-events: none; }
+.opt label {
+  display: block;
+  padding: 13px 14px 13px 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.opt label::before {
+  content: '';
+  position: absolute; left: 14px; top: 15px;
+  width: 18px; height: 18px;
+  border: 2px solid #b5bdca;
+  border-radius: 50%;
+  background: #fff;
+}
+.opt input[type=checkbox] + label::before { border-radius: 4px; }
+.opt input:checked + label { border-color: var(--blue); background: var(--blue-soft); }
+.opt input:checked + label::before { border-color: var(--blue); box-shadow: inset 0 0 0 4px #fff; background: var(--blue); }
+.opt input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+.other-input {
+  width: calc(100% - 30px);
+  margin: 6px 0 0 30px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+.other-input:disabled { background: #f6f7f9; }
+.count-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; text-align: right; }
+
+/* 5점 척도: 모바일은 세로, 넓은 화면은 가로 한 줄 */
+.scale { display: grid; gap: 8px; }
+.scale-item input { position: absolute; opacity: 0; pointer-events: none; }
+.scale-item label {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.scale-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex: none;
+  border-radius: 50%;
+  background: #eef0f4;
+  font-weight: 700;
+}
+.scale-item input:checked + label { border-color: var(--blue); background: var(--blue-soft); }
+.scale-item input:checked + label .scale-num { background: var(--blue); color: #fff; }
+.scale-item input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* 표형 척도 */
+.matrix-wrap { overflow-x: auto; }
+.matrix { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 14px; }
+.matrix th, .matrix td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+.matrix thead th { color: var(--muted); font-weight: 500; }
+.matrix tbody th { text-align: left; font-weight: 400; }
+.mx-label { display: block; font-weight: 700; }
+.mx-note { display: block; color: var(--muted); font-size: 12px; }
+.matrix input { position: absolute; opacity: 0; pointer-events: none; }
+.matrix label {
+  display: inline-block; width: 24px; height: 24px;
+  border: 2px solid #b5bdca; border-radius: 50%;
+  cursor: pointer; vertical-align: middle;
+}
+.matrix input:checked + label { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 4px #fff; }
+.matrix input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+.matrix tbody tr:hover { background: #fafbfd; }
+
+/* 주관식 */
+.textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+.textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+/* 버튼 */
+.btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 96px; padding: 11px 18px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink);
+  font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.btn:hover { border-color: #b5bdca; }
+.btn-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+.btn-primary:hover { border-color: #1653c7; background: #1653c7; }
+.btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* 결과 */
+.level { color: var(--blue); }
+.flag { margin: 0 0 16px; padding: 14px 16px; background: var(--warn-soft); border-radius: 10px; font-size: 14px; }
+.flag-head { margin: 0 0 4px; color: var(--warn); font-weight: 700; }
+.flag ul { margin: 0 0 6px; padding-left: 18px; }
+.flag p { margin: 0; }
+.chart-box { position: relative; height: 300px; margin: 8px 0 16px; }
+.sum-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.sum-table caption { margin-bottom: 6px; color: var(--muted); font-size: 13px; text-align: left; }
+.sum-table th, .sum-table td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.sum-table th { text-align: left; font-weight: 500; }
+.sum-table td { text-align: right; font-weight: 700; }
+.how { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+.survey-foot { margin-top: 20px; color: var(--muted); font-size: 12px; text-align: center; }
+.survey-foot p { margin: 0; }
+
+@media (min-width: 768px) {
+  .survey { padding-top: 48px; }
+  .survey-title { font-size: 24px; }
+  .card { padding: 32px 36px; }
+  .q-title { font-size: 21px; }
+  .scale { grid-template-columns: repeat(5, 1fr); }
+  .scale-item label { flex-direction: column; gap: 6px; padding: 14px 6px; text-align: center; height: 100%; }
+  .scale-label { font-size: 13px; }
+  .chart-box { height: 340px; }
+}
