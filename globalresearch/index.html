@@ -5,24 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="format-detection" content="telephone=no">
   <title>웹 프로그래머 지원자 육혜인 역량 평가 조사</title>
-  <meta name="description" content="온라인조사팀 담당업무를 기준으로 지원자의 작업을 보고 평가하는 온라인 설문">
+  <meta name="description" content="지원자가 직접 해 온 작업을 보고 평가하는 온라인 설문. 응답은 구글 시트에 쌓이고 전체 결과를 그래프로 볼 수 있습니다.">
   <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/survey.css">
 </head>
 <body>
-  <div class="survey">
-    <header class="survey-head">
-      <p class="survey-kicker">ONLINE SURVEY</p>
-      <h1 class="survey-title">웹 프로그래머 지원자 육혜인 역량 평가 조사</h1>
-      <div class="progress" aria-hidden="true"><span class="progress-bar"></span></div>
-      <p class="progress-text" aria-live="polite"></p>
-    </header>
+  <header class="top">
+    <div class="top-inner">
+      <p class="top-kicker">지원자 역량 평가 조사</p>
+      <h1 class="top-title">웹 프로그래머 지원자<br><strong>육혜인</strong>을 평가해 주세요</h1>
+      <span class="top-deco" aria-hidden="true">Q</span>
+    </div>
+  </header>
 
-    <!-- 화면은 JS가 이 안에 하나씩 그린다 (시작, 문항, 종료, 결과) -->
+  <div class="wrap">
+    <div class="bar" hidden>
+      <button type="button" class="bar-back" data-act="prev" aria-label="이전 문항">‹</button>
+      <div class="bar-track" aria-hidden="true"><span class="bar-fill"></span></div>
+      <p class="bar-text" aria-live="polite"></p>
+    </div>
+
+    <!-- 화면은 JS가 이 안에 그린다: 시작, 하나씩, 전체 보기, 내 결과, 전체 응답 결과 -->
     <main id="stage" class="stage" tabindex="-1"></main>
 
-    <footer class="survey-foot">
-      <p>이 설문은 지원 서류용으로 직접 만든 개인 프로젝트입니다. HTML5, CSS3, jQuery, Ajax(문항 JSON 불러오기), Chart.js</p>
+    <footer class="foot">
+      <p>지원 서류용으로 직접 만든 개인 프로젝트입니다. HTML5, CSS3, jQuery, Ajax, Chart.js, Google Apps Script</p>
     </footer>
   </div>
 

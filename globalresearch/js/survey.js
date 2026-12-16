@@ -1,590 +1,688 @@
 /*
- * 온라인 설문 데모: 웹 프로그래머 지원자 육혜인 역량 평가 조사
+ * 지원자 역량 평가 온라인 설문
  *
- * 구조
- * 1. 문항은 data/questions.json 에 두고 Ajax로 불러온다. 문항을 바꿀 때 코드는 고치지 않는다.
- * 2. 응답은 state.answers 에 모으고, 문항을 넘길 때마다 localStorage 에 저장한다(중간 저장).
- * 3. 다음 문항은 nextIndex() 가 정한다. showIf 조건이 맞지 않는 문항은 건너뛴다(분기).
- * 4. 결과는 영역별 점수 → 종합 점수 → 점수 구간별 레벨과 코멘트 순서로 만든다.
+ * 흐름
+ * 1. 문항은 data/questions.json 에 두고 Ajax로 불러온다. 문항이 바뀌어도 이 파일은 고치지 않는다.
+ * 2. 보기 방식은 두 가지다. 하나씩(step): 한 화면에 한 문항 / 전체 보기(all): 모든 문항을 한 페이지에.
+ * 3. 응답은 state.answers 에 모으고 localStorage 에 중간 저장한다.
+ * 4. 제출하면 구글 Apps Script 주소(endpoint)로 보내 구글 시트에 한 줄씩 쌓는다.
+ * 5. 전체 응답 결과는 같은 주소에서 집계값만 받아 그래프로 그린다. 주관식은 공개하지 않는다.
  */
 (function ($) {
   'use strict';
 
-  var STORAGE_KEY = 'gr_survey_v1';
-  var survey = null;            // questions.json 내용
+  var STORAGE_KEY = 'gr_survey_v2';
+  var survey = null;
   var $stage = $('#stage');
-  var chart = null;
+  var charts = [];
 
-  // 응답 상태. 이 객체만 저장하면 어디서든 이어서 응답할 수 있다.
-  var state = {
-    index: -1,        // 지금 보는 문항 번호 (-1 = 시작 화면)
-    answers: {},      // { 문항ID: 응답 }
-    history: [],      // 지나온 문항 번호 (이전 버튼용, 건너뛴 문항은 들어가지 않음)
-    startedAt: null,  // 첫 문항 시작 시각
-    finishedAt: null
-  };
+  var state = newState();
+
+  function newState() {
+    return { mode: 'step', index: -1, answers: {}, history: [], startedAt: null, submittedAt: null, saved: null };
+  }
 
   /* ---------- 저장 ---------- */
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 사생활 보호 모드 등은 저장 없이 진행 */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 저장이 막힌 브라우저는 그냥 진행 */ }
   }
-
   function load() {
-    try {
-      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return saved && saved.answers ? saved : null;
-    } catch (e) { return null; }
+    try { var s = JSON.parse(localStorage.getItem(STORAGE_KEY)); return s && s.answers ? s : null; } catch (e) { return null; }
   }
-
   function reset() {
-    state = { index: -1, answers: {}, history: [], startedAt: null, finishedAt: null };
+    state = newState();
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   }
 
   /* ---------- 분기 ---------- */
 
-  // 문항의 showIf 조건을 지금까지의 응답과 비교한다.
-  function isVisible(q) {
-    var cond = q.showIf;
-    if (!cond) return true;
-    var ans = state.answers[cond.q];
-    if (cond.in) return ans && cond.in.indexOf(ans.value) > -1;
-    if (cond.minSelected) return ans && ans.values && ans.values.length >= cond.minSelected;
-    return true;
-  }
-
-  // from 다음 문항부터 보여줄 수 있는 첫 문항을 찾는다. 없으면 -1(끝).
-  function nextIndex(from) {
-    for (var i = from + 1; i < survey.questions.length; i++) {
-      if (isVisible(survey.questions[i])) return i;
-    }
-    return -1;
-  }
-
-  // 앞 문항에서 고른 보기만 이어받는다(pipeFrom).
-  function pipedOptions(q) {
-    var src = findQuestion(q.pipeFrom);
-    var ans = state.answers[q.pipeFrom];
-    if (!src || !ans) return [];
-    return src.options.filter(function (o) { return ans.values.indexOf(o.value) > -1; })
-      .map(function (o) {
-        var label = o.other && ans.other ? '기타: ' + ans.other : o.label;
-        return { value: o.value, label: label };
-      });
-  }
-
   function findQuestion(id) {
-    for (var i = 0; i < survey.questions.length; i++) {
-      if (survey.questions[i].id === id) return survey.questions[i];
-    }
+    for (var i = 0; i < survey.questions.length; i++) if (survey.questions[i].id === id) return survey.questions[i];
     return null;
   }
 
-  /* ---------- 진행률 ---------- */
-
-  function updateProgress() {
-    var total = survey.questions.filter(isVisible).length;
-    var done = state.history.length;
-    var pct = state.index === -1 ? 0 : Math.round(done / total * 100);
-    if (state.finishedAt) pct = 100;
-    $('.progress-bar').css('width', pct + '%');
-    $('.progress-text').text(state.index > -1 && !state.finishedAt ? (done + 1) + ' / ' + total : '');
+  // showIf 조건을 지금까지의 응답과 비교한다
+  function isVisible(q) {
+    var c = q.showIf;
+    if (!c) return true;
+    var a = state.answers[c.q];
+    if (c.minSelected) return !!(a && a.values && a.values.length >= c.minSelected);
+    if (c.in) return !!(a && c.in.indexOf(a.value) > -1);
+    return true;
   }
 
-  /* ---------- 화면 그리기 ---------- */
+  function visibleQuestions() { return survey.questions.filter(isVisible); }
 
-  function esc(str) {
-    return $('<div>').text(str == null ? '' : String(str)).html();
+  // from 다음으로 보여줄 수 있는 첫 문항 번호, 없으면 -1
+  function nextIndex(from) {
+    for (var i = from + 1; i < survey.questions.length; i++) if (isVisible(survey.questions[i])) return i;
+    return -1;
   }
 
-  function renderIntro() {
-    var saved = load();
-    var html = '<section class="card intro">' +
-      '<p class="lead">' + esc(survey.intro.lead) + '</p>' +
-      '<ul class="intro-list">' + survey.intro.items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-      '<div class="btns">';
-    if (saved && saved.index > -1 && !saved.finishedAt) {
-      html += '<button type="button" class="btn btn-primary" data-act="resume">이어서 응답하기</button>' +
-              '<button type="button" class="btn" data-act="restart">처음부터 다시</button>';
-    } else {
-      html += '<button type="button" class="btn btn-primary" data-act="start">설문 시작하기</button>';
-    }
-    html += '</div></section>';
-    $stage.html(html);
-    updateProgress();
+  // 앞 문항에서 고른 보기만 이어받는다. 기타를 골랐으면 적은 내용이 보기 이름이 된다.
+  function pipedOptions(q) {
+    var src = findQuestion(q.pipeFrom);
+    var a = state.answers[q.pipeFrom];
+    if (!src || !a || !a.values) return [];
+    return src.options.filter(function (o) { return a.values.indexOf(o.value) > -1; }).map(function (o) {
+      return { value: o.value, label: o.other ? '기타: ' + (a.other || '직접 입력') : o.label };
+    });
   }
 
-  function renderQuestion() {
-    var q = survey.questions[state.index];
-    var ans = state.answers[q.id] || {};
-    var html = '<section class="card question" data-id="' + q.id + '">' +
-      '<p class="q-section">' + esc(q.section) + '</p>' +
-      '<h2 class="q-title" id="q-title">' + esc(q.title) + (q.required ? ' <span class="req" aria-label="필수">*</span>' : '') + '</h2>' +
+  function optionsOf(q) { return q.pipeFrom ? pipedOptions(q) : q.options; }
+
+  /* ---------- 공통 그리기 ---------- */
+
+  function esc(s) { return $('<div>').text(s == null ? '' : String(s)).html(); }
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+  function numberOf(q) { return visibleQuestions().indexOf(q) + 1; }
+
+  // 문항 하나를 카드로 그린다. 하나씩, 전체 보기 모두 이 함수를 쓴다.
+  function cardHtml(q) {
+    var a = state.answers[q.id] || {};
+    return '<article class="qcard qcard-' + q.type + '" data-id="' + q.id + '">' +
+      '<p class="q-num">Q.' + pad(numberOf(q)) + '<span class="q-head">' + esc(q.head || '') + '</span></p>' +
+      (q.type === 'exp' ? expIntro(q) : '') +
+      '<h2 class="q-title" id="t_' + q.id + '">' + esc(q.title) + (q.required ? ' <span class="req" title="필수">*</span>' : '') + '</h2>' +
       (q.desc ? '<p class="q-desc">' + esc(q.desc) + '</p>' : '') +
-      (q.evidence ? renderEvidence(q.evidence) : '') +
-      '<div class="q-body" role="group" aria-labelledby="q-title">' + renderBody(q, ans) + '</div>' +
+      '<div class="q-body" role="group" aria-labelledby="t_' + q.id + '">' + bodyHtml(q, a) + '</div>' +
       '<p class="q-error" role="alert"></p>' +
-      '<div class="btns">' +
-        (state.history.length ? '<button type="button" class="btn" data-act="prev">이전</button>' : '') +
-        '<button type="button" class="btn btn-primary" data-act="next">' + (nextIndex(state.index) === -1 ? '응답 완료' : '다음') + '</button>' +
-      '</div>' +
-      '</section>';
-    $stage.html(html).focus();
-    updateProgress();
+      '</article>';
   }
 
-  // 근거 카드: 요약은 모두에게, 기술 상세는 실무진 응답자에게만 (S1 응답에 따른 분기)
-  function renderEvidence(ev) {
-    var role = state.answers.S1 ? state.answers.S1.value : '';
-    var html = '<div class="evidence">' +
-      '<p class="ev-head">' + esc(ev.head) + '</p>' +
-      (ev.image ? '<img class="ev-img" src="' + esc(ev.image) + '" alt="' + esc(ev.imageAlt || '') + '" loading="lazy">' : '') +
-      '<ul class="ev-list">' + ev.summary.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
-    if (ev.detail && role === 'dev') {
-      html += '<p class="ev-sub">기술 상세</p><ul class="ev-list ev-detail">' +
-        ev.detail.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
-    } else if (ev.detail) {
-      html += '<p class="ev-note">실무진으로 응답하시면 기술 상세가 함께 보입니다.</p>';
-    }
-    if (ev.link) {
-      html += '<p class="ev-link"><a href="' + esc(ev.link.url) + '" target="_blank" rel="noopener">' + esc(ev.link.label) + '</a></p>';
-    }
-    return html + '</div>';
+  // 경험 문항 위의 프로젝트 카드. 이미지나 '자세히 보기'를 누르면 왼쪽으로 뒤집혀 상세가 나온다.
+  function expIntro(q) {
+    var f = q.front;
+    var visual = f.image
+      ? '<button type="button" class="flip-visual" data-flip aria-label="' + esc(q.name) + ' 상세 보기"><img src="' + esc(f.image) + '" alt="' + esc(f.alt || '') + '" loading="lazy"></button>'
+      : '<button type="button" class="flip-visual flip-stat" data-flip aria-label="' + esc(q.name) + ' 상세 보기"><strong>' + esc(f.stat) + '</strong><span>' + esc(f.statLabel) + '</span></button>';
+    var link = q.link ? '<a class="exp-link" href="' + esc(q.link.url) + '" target="_blank" rel="noopener">' + esc(q.link.label) + ' ↗</a>' : '';
+    return '<div class="flip">' +
+      '<div class="flip-inner">' +
+        '<section class="flip-face flip-front" aria-hidden="false">' + visual +
+          '<p class="exp-meta">' + esc(q.company) + '<span>' + esc(q.period) + '</span></p>' +
+          '<h3 class="exp-name">' + esc(q.name) + '</h3>' +
+          '<p class="exp-lead">' + esc(q.lead) + '</p>' +
+          '<div class="exp-actions"><button type="button" class="exp-more" data-flip aria-expanded="false">자세히 보기 ↻</button>' + link + '</div>' +
+        '</section>' +
+        '<section class="flip-face flip-back" aria-hidden="true">' +
+          '<p class="exp-meta">' + esc(q.company) + '<span>' + esc(q.period) + '</span></p>' +
+          '<h3 class="exp-name">' + esc(q.name) + '</h3>' +
+          '<ul class="exp-detail">' + q.detail.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+          '<div class="exp-actions"><button type="button" class="exp-more" data-flip>앞면으로 ↺</button>' + link + '</div>' +
+        '</section>' +
+      '</div></div>';
   }
 
-  // 문항 유형별 입력 영역
-  function renderBody(q, ans) {
-    var name = 'q_' + q.id;
+  function bodyHtml(q, a) {
+    var name = 'n_' + q.id;
     switch (q.type) {
-      case 'single': {
-        var opts = q.pipeFrom ? pipedOptions(q) : q.options;
-        return '<div class="opts">' + opts.map(function (o, i) {
-          var id = name + '_' + i;
-          var checked = ans.value === o.value ? ' checked' : '';
-          return '<div class="opt"><input type="radio" id="' + id + '" name="' + name + '" value="' + esc(o.value) + '"' + checked + '>' +
-            '<label for="' + id + '">' + esc(o.label) + '</label>' +
-            (o.other ? otherInput(q, ans, ans.value === o.value) : '') + '</div>';
+      case 'chips':
+        return '<div class="chips">' + q.options.map(function (o, i) {
+          return radioBox('radio', name, name + '_' + i, o.value, a.value === o.value, '<span class="chip-icon" aria-hidden="true">' + o.icon + '</span>' + esc(o.label), 'chip');
+        }).join('') + '</div>';
+
+      case 'exp':
+        return scaleHtml(q, a, name);
+
+      case 'matrix': {
+        var rows = a.rows || {};
+        return '<div class="mx">' + q.rows.map(function (r) {
+          return '<div class="mx-row"><p class="mx-label"><strong>' + esc(r.label) + '</strong><span>' + esc(r.note) + '</span></p>' +
+            '<div class="mx-cols">' + q.cols.map(function (c, ci) {
+              var v = ci + 1;
+              return radioBox('radio', name + '_' + r.value, name + '_' + r.value + '_' + v, v, rows[r.value] === v, esc(c), 'mx-col');
+            }).join('') + '</div></div>';
         }).join('') + '</div>';
       }
+
       case 'multi': {
-        var values = ans.values || [];
-        return '<div class="opts">' + q.options.map(function (o, i) {
-          var id = name + '_' + i;
+        var values = a.values || [];
+        return '<div class="choices">' + q.options.map(function (o, i) {
           var on = values.indexOf(o.value) > -1;
-          return '<div class="opt"><input type="checkbox" id="' + id + '" name="' + name + '" value="' + esc(o.value) + '"' + (on ? ' checked' : '') + '>' +
-            '<label for="' + id + '">' + esc(o.label) + '</label>' +
-            (o.other ? otherInput(q, ans, on) : '') + '</div>';
-        }).join('') + '</div><p class="count-note">' + values.length + ' / ' + q.max + '개 선택</p>';
+          return radioBox('checkbox', name, name + '_' + i, o.value, on, esc(o.label), 'choice') + (o.other ? otherInput(a, on) : '');
+        }).join('') + '</div>';
       }
-      case 'scale5':
-        return renderScale(q, ans, name);
-      case 'matrix': {
-        var rowsAns = ans.rows || {};
-        var head = '<tr><th scope="col">기술</th>' + q.cols.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr>';
-        var body = q.rows.map(function (r) {
-          return '<tr><th scope="row"><span class="mx-label">' + esc(r.label) + '</span><span class="mx-note">' + esc(r.note) + '</span></th>' +
-            q.cols.map(function (c, ci) {
-              var v = ci + 1;
-              var id = name + '_' + r.value + '_' + v;
-              return '<td><input type="radio" id="' + id + '" name="' + name + '_' + r.value + '" value="' + v + '"' + (rowsAns[r.value] === v ? ' checked' : '') + '>' +
-                '<label for="' + id + '"><span class="sr-only">' + esc(r.label) + ' ' + esc(c) + '</span></label></td>';
-            }).join('') + '</tr>';
-        }).join('');
-        return '<div class="matrix-wrap"><table class="matrix"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
-      }
-      case 'text': {
-        var text = ans.text || '';
-        return '<textarea id="' + name + '" class="textarea" maxlength="' + q.maxLength + '" rows="4" placeholder="예: 우리 솔루션 언어를 모른다면 어떻게 적응하실 건가요?">' + esc(text) + '</textarea>' +
-          '<p class="count-note"><span class="text-count">' + text.length + '</span> / ' + q.maxLength + '자</p>';
+
+      case 'single': {
+        var opts = optionsOf(q);
+        return '<div class="choices">' + opts.map(function (o, i) {
+          var label = (o.icon ? '<span class="choice-icon" aria-hidden="true">' + o.icon + '</span>' : '') + esc(o.label);
+          return radioBox('radio', name, name + '_' + i, o.value, a.value === o.value, label, 'choice');
+        }).join('') + '</div>' +
+        (q.comment ? '<label class="comment-label" for="' + name + '_c">' + esc(q.comment.label) + '</label>' +
+          '<textarea id="' + name + '_c" class="comment" rows="3" maxlength="' + q.comment.maxLength + '">' + esc(a.comment || '') + '</textarea>' +
+          '<p class="count"><span class="count-now">' + (a.comment || '').length + '</span> / ' + q.comment.maxLength + '자</p>' : '');
       }
     }
     return '';
   }
 
+  // input + label 한 쌍. 모양은 label 에 CSS로 입히고 input 은 키보드 접근용으로 남긴다.
+  function radioBox(type, name, id, value, checked, inner, cls) {
+    return '<div class="' + cls + '"><input type="' + type + '" id="' + id + '" name="' + name + '" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '>' +
+      '<label for="' + id + '">' + inner + '</label></div>';
+  }
+
+  function otherInput(a, enabled) {
+    return '<input type="text" class="other" maxlength="50" placeholder="더 듣고 싶은 경험을 적어 주세요" aria-label="기타 직접 입력" value="' + esc(a.other || '') + '"' + (enabled ? '' : ' disabled') + '>';
+  }
+
   /*
-   * 5점 척도는 값(1~5)은 같고 보여주는 방식만 다르다. 문항 JSON 의 style 로 고른다.
-   * cards: 번호와 문구가 든 카드 / circles: 크기가 다른 원 / slider: 막대형
-   * numbers: 번호 버튼 한 줄 / list: 5지선다 목록
+   * 5점 척도. 값(1~5)은 같고 모양만 style 로 고른다.
+   * segments: 칸이 이어진 막대 / circles: 크기가 다른 원 / slider: 막대형 / numbers: 번호 버튼
    */
-  function renderScale(q, ans, name) {
-    var labels = q.labels;
-    var radio = function (v, inner, cls) {
-      var id = name + '_' + v;
-      return '<div class="' + cls + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + v + '"' + (ans.value === v ? ' checked' : '') + '>' +
-        '<label for="' + id + '">' + inner + '</label></div>';
-    };
+  function scaleHtml(q, a, name) {
+    var L = q.labels;
+    var box = function (v, inner, cls) { return radioBox('radio', name, name + '_' + v, v, a.value === v, inner, cls); };
     switch (q.style) {
+      case 'segments':
+        return '<div class="seg"><div class="seg-row">' + L.map(function (l, i) {
+          return box(i + 1, '<span class="seg-n">' + (i + 1) + '</span><span class="sr-only">' + esc(l) + '</span>', 'seg-item');
+        }).join('') + '</div><div class="seg-labels"><span>' + esc(L[0]) + '</span><span>' + esc(L[2]) + '</span><span>' + esc(L[4]) + '</span></div></div>';
       case 'circles':
-        return '<div class="scale-circles"><span class="sc-end sc-neg">' + esc(labels[0]) + '</span><div class="sc-row">' +
-          labels.map(function (label, i) {
-            return radio(i + 1, '<span class="sr-only">' + (i + 1) + '점 ' + esc(label) + '</span>', 'sc-item sc-' + (i + 1));
-          }).join('') + '</div><span class="sc-end sc-pos">' + esc(labels[labels.length - 1]) + '</span></div>';
+        return '<div class="circ"><span class="circ-end circ-neg">' + esc(L[0]) + '</span><div class="circ-row">' + L.map(function (l, i) {
+          return box(i + 1, '<span class="sr-only">' + (i + 1) + '점 ' + esc(l) + '</span>', 'circ-item circ-' + (i + 1));
+        }).join('') + '</div><span class="circ-end circ-pos">' + esc(L[4]) + '</span></div>';
       case 'slider': {
-        var val = ans.value || 3;
-        return '<div class="scale-slider' + (ans.value ? ' is-touched' : '') + '">' +
-          '<p class="sl-bubble" aria-hidden="true">' + (ans.value ? val + '점 ' + esc(labels[val - 1]) : '손잡이를 움직여 주세요') + '</p>' +
-          '<input type="range" class="slider-input" min="1" max="5" step="1" value="' + val + '"' + (ans.value ? ' data-touched="1"' : '') +
-          ' aria-label="' + esc(q.title) + '" aria-valuetext="' + val + '점 ' + esc(labels[val - 1]) + '" style="--pct:' + ((val - 1) * 25) + '%">' +
-          '<div class="sl-ticks">' + labels.map(function (label, i) { return '<span>' + (i + 1) + '<br>' + esc(label) + '</span>'; }).join('') + '</div></div>';
+        var v = a.value || 3;
+        return '<div class="sld' + (a.value ? ' is-touched' : '') + '">' +
+          '<p class="sld-bubble" aria-hidden="true">' + (a.value ? v + '점, ' + esc(L[v - 1]) : '손잡이를 움직여 주세요') + '</p>' +
+          '<input type="range" class="sld-input" min="1" max="5" step="1" value="' + v + '"' + (a.value ? ' data-touched="1"' : '') +
+          ' aria-labelledby="t_' + q.id + '" aria-valuetext="' + v + '점 ' + esc(L[v - 1]) + '" style="--pct:' + ((v - 1) * 25) + '%">' +
+          '<div class="sld-ticks">' + L.map(function (l, i) { return '<span>' + (i + 1) + '<br>' + esc(l) + '</span>'; }).join('') + '</div></div>';
       }
-      case 'numbers':
-        return '<div class="scale-numbers"><div class="sn-row">' +
-          labels.map(function (label, i) {
-            return radio(i + 1, '<span class="sn-num">' + (i + 1) + '</span><span class="sr-only">' + esc(label) + '</span>', 'sn-item');
-          }).join('') + '</div><div class="sn-ends"><span>' + esc(labels[0]) + '</span><span>' + esc(labels[labels.length - 1]) + '</span></div></div>';
-      case 'list':
-        return '<div class="opts">' + labels.map(function (label, i) {
-          return radio(i + 1, (i + 1) + '. ' + esc(label), 'opt');
-        }).join('') + '</div>';
       default:
-        return '<div class="scale">' + labels.map(function (label, i) {
-          return radio(i + 1, '<span class="scale-num">' + (i + 1) + '</span><span class="scale-label">' + esc(label) + '</span>', 'scale-item');
-        }).join('') + '</div>';
+        return '<div class="nums"><div class="nums-row">' + L.map(function (l, i) {
+          return box(i + 1, '<span>' + (i + 1) + '</span><span class="sr-only">' + esc(l) + '</span>', 'nums-item');
+        }).join('') + '</div><div class="nums-ends"><span>' + esc(L[0]) + '</span><span>' + esc(L[4]) + '</span></div></div>';
     }
   }
 
-  function otherInput(q, ans, enabled) {
-    return '<input type="text" class="other-input" maxlength="50" placeholder="직접 입력" value="' + esc(ans.other || '') + '"' + (enabled ? '' : ' disabled') + ' aria-label="기타 직접 입력">';
-  }
+  /* ---------- 응답 읽기, 검증 ---------- */
 
-  /* ---------- 응답 읽기와 검증 ---------- */
-
-  // 지금 화면의 입력값을 응답 객체로 만든다.
-  function readAnswer(q) {
-    var name = 'q_' + q.id;
-    var $card = $stage.find('.question');
+  function readAnswer(q, $card) {
+    var name = 'n_' + q.id;
+    var $checked = $card.find('input[name="' + name + '"]:checked');
     switch (q.type) {
-      case 'single': {
-        var $c = $card.find('input[name="' + name + '"]:checked');
-        if (!$c.length) return null;
-        var a = { value: $c.val() };
-        var other = $c.closest('.opt').find('.other-input');
-        if (other.length) a.other = $.trim(other.val());
-        return a;
-      }
-      case 'multi': {
-        var values = $card.find('input[name="' + name + '"]:checked').map(function () { return this.value; }).get();
-        var m = { values: values };
-        var $o = $card.find('.other-input:not(:disabled)');
-        if ($o.length) m.other = $.trim($o.val());
-        return values.length ? m : null;
-      }
-      case 'scale5': {
-        // 막대형은 손잡이를 한 번이라도 움직였을 때만 응답으로 본다 (처음 위치는 기본값일 뿐)
+      case 'chips':
+        return $checked.length ? { value: $checked.val() } : null;
+      case 'exp': {
         if (q.style === 'slider') {
-          var $r = $card.find('.slider-input');
-          return $r.attr('data-touched') ? { value: Number($r.val()) } : null;
+          var $r = $card.find('.sld-input');
+          return $r.attr('data-touched') ? { value: Number($r.val()) } : null;   // 손잡이를 움직여야 응답
         }
-        var v = $card.find('input[name="' + name + '"]:checked').val();
-        return v ? { value: Number(v) } : null;
+        return $checked.length ? { value: Number($checked.val()) } : null;
       }
       case 'matrix': {
         var rows = {};
         q.rows.forEach(function (r) {
-          var rv = $card.find('input[name="' + name + '_' + r.value + '"]:checked').val();
-          if (rv) rows[r.value] = Number(rv);
+          var v = $card.find('input[name="' + name + '_' + r.value + '"]:checked').val();
+          if (v) rows[r.value] = Number(v);
         });
-        return { rows: rows };
+        return Object.keys(rows).length ? { rows: rows } : null;
       }
-      case 'text': {
-        return { text: $.trim($card.find('textarea').val()) };
+      case 'multi': {
+        var values = $checked.map(function () { return this.value; }).get();
+        if (!values.length) return null;
+        var m = { values: values };
+        var $o = $card.find('.other:not(:disabled)');
+        if ($o.length) m.other = $.trim($o.val());
+        return m;
+      }
+      case 'single': {
+        var comment = q.comment ? $.trim($card.find('.comment').val()) : '';
+        if (!$checked.length) return comment ? { comment: comment } : null;
+        var s = { value: $checked.val() };
+        if (comment) s.comment = comment;
+        return s;
       }
     }
     return null;
   }
 
-  // 필수 응답, 기타 입력, 표형 척도 빠진 행을 확인한다. 문제가 있으면 안내 문구를 돌려준다.
-  function validate(q, a) {
-    if (q.type === 'matrix') {
-      var missing = q.rows.filter(function (r) { return !a.rows[r.value]; });
-      if (q.required && missing.length) return { msg: missing[0].label + ' 행을 선택해 주세요.', focus: 'input[name="q_' + q.id + '_' + missing[0].value + '"]' };
-      return null;
+  // 문제가 있으면 { msg, focus } 를 돌려준다
+  function validate(q, a, $card) {
+    if (q.required && (!a || a.value == null)) {
+      return { msg: q.style === 'slider' ? '손잡이를 움직여 점수를 골라 주세요.' : '응답을 골라 주세요.', focus: $card.find('input').first() };
     }
-    if (q.type === 'text') return null;
-    if (q.required && !a) return { msg: '응답을 선택해 주세요.', focus: 'input:first' };
-    if (a && a.other === '') return { msg: '기타 내용을 입력해 주세요.', focus: '.other-input:not(:disabled)' };
+    if (q.type === 'multi' && a && a.values.indexOf('etc') > -1 && !a.other) {
+      return { msg: '기타 내용을 적어 주세요.', focus: $card.find('.other') };
+    }
     return null;
   }
 
-  /* ---------- 이동 ---------- */
+  function showError($card, err) {
+    $card.addClass('has-error').find('.q-error').text(err.msg);
+    err.focus.first().focus();
+  }
 
-  function goNext() {
+  /* ---------- 하나씩 보기 ---------- */
+
+  function renderStep() {
     var q = survey.questions[state.index];
-    var a = readAnswer(q);
-    var err = validate(q, a);
-    if (err) {
-      $stage.find('.q-error').text(err.msg);
-      $stage.find(err.focus).first().focus();
-      return;
+    var last = nextIndex(state.index) === -1;
+    var empty = !state.answers[q.id];
+    $stage.html(cardHtml(q) +
+      '<div class="nav">' +
+        (q.required ? '' : '<button type="button" class="btn btn-ghost" data-act="skip">건너뛰기</button>') +
+        '<button type="button" class="btn btn-main" data-act="next">' + (last ? '응답 제출하기' : '다음') + '</button>' +
+      '</div>');
+    $stage.find('.qcard').addClass('enter');
+    updateBar();
+    if (empty) $stage.focus();
+  }
+
+  function goNext(skip) {
+    var q = survey.questions[state.index];
+    var $card = $stage.find('.qcard');
+    var a = skip ? null : readAnswer(q, $card);
+    if (!skip) {
+      var err = validate(q, a, $card);
+      if (err) { showError($card, err); return; }
     }
-    if (a) state.answers[q.id] = a; else delete state.answers[q.id];
-
-    // 대상자가 아니면 조사를 끝낸다 (스크린 아웃)
-    if (q.options) {
-      var picked = q.options.filter(function (o) { return a && o.value === a.value; })[0];
-      if (picked && picked.screenOut) { renderScreenOut(); return; }
-    }
-
-    // 앞 문항 응답이 바뀌어 더 이상 보이지 않게 된 문항의 응답은 지운다
-    survey.questions.forEach(function (sq) { if (!isVisible(sq)) delete state.answers[sq.id]; });
-
+    setAnswer(q, a);
     state.history.push(state.index);
     var next = nextIndex(state.index);
-    if (next === -1) { finish(); return; }
+    if (next === -1) { submit(); return; }
     state.index = next;
     save();
-    renderQuestion();
+    renderStep();
   }
 
   function goPrev() {
-    if (!state.history.length) return;
+    if (!state.history.length) { renderIntro(); return; }
     var q = survey.questions[state.index];
-    var a = readAnswer(q);
-    if (a) state.answers[q.id] = a;   // 고르던 값은 남겨 둔다
+    var a = readAnswer(q, $stage.find('.qcard'));
+    if (a) state.answers[q.id] = a;
     state.index = state.history.pop();
     save();
-    renderQuestion();
+    renderStep();
   }
 
-  function finish() {
-    state.finishedAt = Date.now();
+  function setAnswer(q, a) {
+    if (a) state.answers[q.id] = a; else delete state.answers[q.id];
+    // 앞 응답이 바뀌어 안 보이게 된 문항의 응답은 지운다
+    survey.questions.forEach(function (x) { if (!isVisible(x)) delete state.answers[x.id]; });
+  }
+
+  function updateBar() {
+    var $bar = $('.bar');
+    if (state.mode !== 'step' || state.index < 0 || state.submittedAt) { $bar.prop('hidden', true); return; }
+    var list = visibleQuestions();
+    var pos = list.indexOf(survey.questions[state.index]) + 1;
+    $bar.prop('hidden', false);
+    $('.bar-fill').css('width', Math.round(pos / list.length * 100) + '%');
+    $('.bar-text').text(pos + ' / ' + list.length);
+  }
+
+  /* ---------- 전체 보기 ---------- */
+
+  function renderAll() {
+    state.mode = 'all';
+    if (!state.startedAt) state.startedAt = Date.now();
     save();
-    renderResult();
+    $('.bar').prop('hidden', true);
+    $stage.html('<div class="all-head"><p>모든 문항을 한 번에 보여 드려요. 응답하지 않고 읽기만 하셔도 됩니다.</p>' +
+      '<button type="button" class="btn btn-ghost" data-act="home">처음으로</button></div>' +
+      '<div class="all-list">' + survey.questions.map(function (q) {
+        return '<div class="slot" data-slot="' + q.id + '">' + (isVisible(q) ? cardHtml(q) : '') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="nav nav-all"><button type="button" class="btn btn-main" data-act="submit-all">응답 제출하기</button></div>');
   }
 
-  function renderScreenOut() {
-    reset();
-    $stage.html('<section class="card end">' +
-      '<h2 class="q-title">들러 주셔서 감사합니다</h2>' +
-      '<p class="lead">이 조사는 채용 담당자분들을 대상으로 합니다. 대상이 아닌 응답자는 여기서 조사가 끝나도록 만들었습니다.</p>' +
-      '<p class="q-desc">설문 화면만 구경하고 싶으시면 처음으로 돌아가 다른 보기를 골라 보세요.</p>' +
-      '<div class="btns"><button type="button" class="btn btn-primary" data-act="home">처음으로</button></div>' +
-      '</section>').focus();
-    $('.progress-bar').css('width', '0%');
-    $('.progress-text').text('');
+  // 전체 보기에서 응답이 바뀌면 화면 값을 state 에 옮기고, 분기와 보기 이어받기가 걸린 문항을 다시 그린다
+  function syncAll(changedId) {
+    survey.questions.forEach(function (q) {
+      var $card = $stage.find('.qcard[data-id="' + q.id + '"]');
+      if ($card.length) { var a = readAnswer(q, $card); if (a) state.answers[q.id] = a; else delete state.answers[q.id]; }
+    });
+    survey.questions.forEach(function (q) {
+      var depends = (q.showIf && q.showIf.q === changedId) || q.pipeFrom === changedId;
+      if (!depends) return;
+      if (!isVisible(q)) delete state.answers[q.id];
+      $stage.find('[data-slot="' + q.id + '"]').html(isVisible(q) ? cardHtml(q) : '');
+    });
+    // 번호는 보이는 문항 기준이라 다시 매긴다
+    $stage.find('.qcard').each(function () {
+      var q = findQuestion($(this).data('id'));
+      $(this).find('.q-num').contents().first().replaceWith('Q.' + pad(numberOf(q)));
+    });
+    save();
   }
 
-  /* ---------- 결과 ---------- */
+  function submitAll() {
+    syncAll(null);
+    var firstErr = null;
+    visibleQuestions().forEach(function (q) {
+      var $card = $stage.find('.qcard[data-id="' + q.id + '"]');
+      var err = validate(q, state.answers[q.id], $card);
+      $card.toggleClass('has-error', !!err).find('.q-error').text(err ? err.msg : '');
+      if (err && !firstErr) firstErr = { $card: $card, err: err };
+    });
+    if (firstErr) {
+      $('html, body').animate({ scrollTop: firstErr.$card.offset().top - 16 }, 250);
+      firstErr.err.focus.first().focus({ preventScroll: true });
+      return;
+    }
+    submit();
+  }
 
-  // 영역별 점수(1~5)를 모은다. 척도 문항은 그 값, 표형 척도는 행 평균을 5점으로 환산한다.
+  /* ---------- 제출 ---------- */
+
   function areaScores() {
     var list = [];
     survey.questions.forEach(function (q) {
       var a = state.answers[q.id];
       if (!a) return;
-      if (q.type === 'scale5') list.push({ area: q.area, score: a.value });
+      if (q.type === 'exp') list.push({ area: q.area, score: a.value });
       if (q.type === 'matrix') {
-        var vals = q.rows.map(function (r) { return a.rows[r.value]; });
+        var vals = Object.keys(a.rows).map(function (k) { return a.rows[k]; });
         var avg = vals.reduce(function (s, v) { return s + v; }, 0) / vals.length;
-        var on5 = 1 + (avg - 1) / (q.cols.length - 1) * 4;   // 3단계를 5점 기준으로
-        list.push({ area: q.area, score: Math.round(on5 * 10) / 10 });
+        list.push({ area: q.area, score: Math.round((1 + (avg - 1) / (q.cols.length - 1) * 4) * 10) / 10 });   // 3단계를 5점으로
       }
     });
     return list;
   }
 
-  // 1~5점 평균을 100점으로 바꾼다.
   function totalScore(scores) {
     if (!scores.length) return 0;
     var avg = scores.reduce(function (s, x) { return s + x.score; }, 0) / scores.length;
     return Math.round((avg - 1) / 4 * 100);
   }
 
-  // 점수가 어느 구간에 드는지 찾아 그 구간의 레벨과 코멘트를 돌려준다.
-  // 구간은 JSON 에 높은 점수부터 적어 두고, 처음으로 min 이상인 구간을 고른다.
+  // 점수가 들어가는 구간의 레벨과 코멘트. 구간은 높은 점수부터 적어 두고 처음 맞는 구간을 고른다.
   function findLevel(score) {
-    for (var i = 0; i < survey.levels.length; i++) {
-      if (score >= survey.levels[i].min) return survey.levels[i];
-    }
+    for (var i = 0; i < survey.levels.length; i++) if (score >= survey.levels[i].min) return survey.levels[i];
     return survey.levels[survey.levels.length - 1];
   }
 
-  // 불성실 응답 확인: 너무 빨리 끝냈거나, 척도를 모두 같은 값으로 찍은 경우
+  // 불성실 응답 조건: 너무 빨리 끝냈거나, 경험 점수를 모두 같은 값으로 찍은 경우
   function qualityFlags() {
     var flags = [];
-    var sec = Math.round((state.finishedAt - state.startedAt) / 1000);
-    if (sec < 40) flags.push('응답 시간이 ' + sec + '초로 짧습니다.');
-    var scale = survey.questions.filter(function (q) { return q.type === 'scale5' && state.answers[q.id]; })
-      .map(function (q) { return state.answers[q.id].value; });
-    var mx = state.answers.B1 ? Object.keys(state.answers.B1.rows).map(function (k) { return state.answers.B1.rows[k]; }) : [];
-    var same = function (arr) { return arr.length > 1 && arr.every(function (v) { return v === arr[0]; }); };
-    if (same(scale) && same(mx)) flags.push('척도 문항을 모두 같은 값으로 응답했습니다.');
+    var sec = Math.round((state.submittedAt - state.startedAt) / 1000);
+    if (sec < 30) flags.push('응답 시간 ' + sec + '초');
+    var exp = survey.questions.filter(function (q) { return q.type === 'exp' && state.answers[q.id]; }).map(function (q) { return state.answers[q.id].value; });
+    if (exp.length > 2 && exp.every(function (v) { return v === exp[0]; })) flags.push('경험 점수 모두 ' + exp[0] + '점');
     return flags;
   }
 
-  function renderResult() {
+  // 시트 한 줄에 들어갈 값. 열 이름은 apps-script/Code.gs 의 HEADERS 와 맞춘다.
+  function payload() {
+    var A = state.answers;
+    var p = {
+      website: $('#hp').val() || '',          // 사람 눈에 안 보이는 칸. 값이 있으면 자동 입력으로 보고 버린다
+      mode: state.mode,
+      role: A.Q1 ? A.Q1.value : '',
+      seconds: Math.round((state.submittedAt - state.startedAt) / 1000),
+      flags: qualityFlags().join(' / '),
+      total: totalScore(areaScores())
+    };
+    survey.questions.forEach(function (q) {
+      var a = A[q.id];
+      if (q.type === 'exp') p[q.id] = a ? a.value : '';
+      if (q.type === 'matrix') q.rows.forEach(function (r) { p[r.value] = a && a.rows[r.value] ? a.rows[r.value] : ''; });
+    });
+    p.wants = A.Q7 ? A.Q7.values.join(',') : '';
+    p.wantsOther = A.Q7 && A.Q7.other ? A.Q7.other : '';
+    p.first = A.Q8 ? A.Q8.value : (A.Q7 && A.Q7.values.length === 1 ? A.Q7.values[0] : '');
+    p.final = A.Q9 && A.Q9.value ? A.Q9.value : '';
+    p.comment = A.Q9 && A.Q9.comment ? A.Q9.comment : '';
+    return p;
+  }
+
+  function submit() {
+    state.submittedAt = Date.now();
+    state.saved = survey.endpoint ? 'sending' : 'local';
+    save();
+    renderMine();
+    if (!survey.endpoint) return;
+    // 본문을 문자열로 보내면 Content-Type 이 text/plain 이라 Apps Script 가 CORS 사전 요청 없이 받는다
+    fetch(survey.endpoint, { method: 'POST', body: JSON.stringify(payload()) })
+      .then(function (res) { return res.json(); })
+      .then(function (json) { state.saved = json.ok ? 'ok' : 'fail'; })
+      .catch(function () { state.saved = 'fail'; })
+      .then(function () { save(); updateSaveNote(); });
+  }
+
+  /* ---------- 내 결과 ---------- */
+
+  function saveNoteHtml() {
+    var t = {
+      sending: '응답을 저장하는 중입니다.',
+      ok: '응답이 저장됐습니다. 감사합니다.',
+      fail: '응답 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+      local: '아직 저장 주소가 연결되지 않아 이 브라우저에만 남았습니다.'
+    }[state.saved] || '';
+    return '<p class="save-note save-' + state.saved + '">' + esc(t) +
+      (state.saved === 'fail' ? ' <button type="button" class="link-btn" data-act="retry">다시 보내기</button>' : '') + '</p>';
+  }
+  function updateSaveNote() { $stage.find('.save-note').replaceWith(saveNoteHtml()); }
+
+  function renderMine() {
+    $('.bar').prop('hidden', true);
     var scores = areaScores();
     var total = totalScore(scores);
     var level = findLevel(total);
-    var flags = qualityFlags();
-    var html = '<section class="card result">' +
-      '<p class="q-section">응답 결과</p>' +
-      '<h2 class="q-title">종합 ' + total + '점, <strong class="level">' + esc(level.name) + '</strong></h2>' +
-      '<p class="lead">' + esc(level.comment) + '</p>' +
-      (flags.length ? '<div class="flag"><p class="flag-head">응답 품질 확인</p><ul>' + flags.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') +
-        '</ul><p>실제 조사라면 이 응답은 검토 대상으로 분류하는 조건입니다.</p></div>' : '') +
-      '<div class="chart-box"><canvas id="radar" aria-label="영역별 평가 점수 레이더 차트" role="img"></canvas></div>' +
-      '<table class="sum-table"><caption>영역별 점수 (5점 만점)</caption><tbody>' +
-        scores.map(function (s) { return '<tr><th scope="row">' + esc(s.area) + '</th><td>' + s.score + '</td></tr>'; }).join('') +
-      '</tbody></table>' +
-      '<div class="how"><p class="ev-sub">이 결과는 이렇게 계산했습니다</p><ul class="ev-list">' +
-        '<li>영역별 5점 척도와 우대 기술 표의 평균을 100점으로 환산</li>' +
-        '<li>점수가 어느 구간에 드는지 비교해 구간마다 정해 둔 레벨과 코멘트를 표시 (마이패스 웹테스트 진단검사 결과표에서 개발한 방식)</li>' +
-        '<li>응답 시간과 같은 값 반복 응답으로 응답 품질 확인</li>' +
-      '</ul></div>' +
-      '<div class="btns">' +
-        '<button type="button" class="btn" data-act="csv">내 응답 CSV로 받기</button>' +
-        '<button type="button" class="btn" data-act="restart">다시 응답하기</button>' +
-        (survey.contact.portfolio ? '<a class="btn" href="' + esc(survey.contact.portfolio) + '" target="_blank" rel="noopener">포트폴리오 상세 보기</a>' : '') +
-        '<a class="btn btn-primary" href="mailto:' + esc(survey.contact.email) + '">이메일 보내기</a>' +
+    $stage.html('<article class="qcard result">' +
+      saveNoteHtml() +
+      '<p class="q-num">RESULT<span class="q-head">내 평가 결과</span></p>' +
+      '<h2 class="res-title">종합 <strong>' + total + '</strong>점<span class="res-level">' + esc(level.name) + '</span></h2>' +
+      '<p class="res-comment">' + esc(level.comment) + '</p>' +
+      '<div class="chart-box"><canvas id="c-mine" role="img" aria-label="영역별 평가 점수"></canvas></div>' +
+      '<p class="res-how">5점 척도와 기술 평가 평균을 100점으로 바꾸고, 점수가 드는 구간에 정해 둔 코멘트를 보여 줍니다. 마이패스 웹테스트 진단검사 결과표에서 직접 개발한 방식입니다.</p>' +
+      '<div class="nav">' +
+        '<button type="button" class="btn btn-ghost" data-act="restart">다시 응답하기</button>' +
+        '<button type="button" class="btn btn-main" data-act="stats">전체 응답 결과 보기</button>' +
       '</div>' +
-      '</section>';
-    $stage.html(html).focus();
-    updateProgress();
-    drawRadar(scores);
+      '<p class="contact">더 궁금하신 점은 <a href="mailto:' + esc(survey.contact.email) + '">' + esc(survey.contact.email) + '</a>' +
+        (survey.contact.portfolio ? ' | <a href="' + esc(survey.contact.portfolio) + '" target="_blank" rel="noopener">포트폴리오 상세</a>' : '') + '</p>' +
+      '</article>').focus();
+    window.scrollTo(0, 0);
+    drawChart('c-mine', 'radar', scores.map(function (s) { return s.area; }), scores.map(function (s) { return s.score; }), { max: 5 });
   }
 
-  function drawRadar(scores) {
-    if (typeof Chart === 'undefined') return;
-    if (chart) chart.destroy();
-    chart = new Chart(document.getElementById('radar'), {
-      type: 'radar',
-      data: {
-        labels: scores.map(function (s) { return s.area; }),
-        datasets: [{ label: '평가 점수', data: scores.map(function (s) { return s.score; }),
-          backgroundColor: 'rgba(29, 99, 237, .18)', borderColor: '#1d63ed', pointBackgroundColor: '#1d63ed' }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        animation: false,
-        scales: { r: { min: 0, max: 5, ticks: { stepSize: 1, backdropColor: 'transparent' } } },
-        plugins: { legend: { display: false } }
-      }
-    });
+  /* ---------- 전체 응답 결과 ---------- */
+
+  function renderStats() {
+    $('.bar').prop('hidden', true);
+    window.scrollTo(0, 0);
+    var head = '<div class="all-head"><p>지금까지 쌓인 응답을 집계한 결과입니다. 주관식 의견은 공개하지 않습니다.</p>' +
+      '<button type="button" class="btn btn-ghost" data-act="home">처음으로</button></div>';
+    if (!survey.endpoint) {
+      $stage.html(head + '<article class="qcard"><p class="empty">아직 응답 저장 주소가 연결되지 않았습니다. 연결되면 이 자리에 전체 응답 그래프가 나옵니다.</p></article>');
+      return;
+    }
+    $stage.html(head + '<article class="qcard"><p class="empty">응답을 불러오는 중입니다.</p></article>');
+    fetch(survey.endpoint + '?action=stats')
+      .then(function (res) { return res.json(); })
+      .then(function (d) { drawStats(head, d); })
+      .catch(function () {
+        $stage.html(head + '<article class="qcard"><p class="empty">응답을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p></article>');
+      });
   }
 
-  // 응답을 엑셀에서 바로 열 수 있게 CSV로 내려받는다 (BOM 을 붙여 한글이 깨지지 않게)
-  function downloadCsv() {
-    var rows = [['문항ID', '문항', '응답']];
-    survey.questions.forEach(function (q) {
-      var a = state.answers[q.id];
-      if (!a) return;
-      var text = '';
-      if (q.type === 'single') {
-        var opts = q.pipeFrom ? pipedOptions(q) : q.options;
-        var o = opts.filter(function (x) { return x.value === a.value; })[0];
-        text = (o ? o.label : a.value) + (a.other ? ' (' + a.other + ')' : '');
-      } else if (q.type === 'multi') {
-        text = q.options.filter(function (x) { return a.values.indexOf(x.value) > -1; })
-          .map(function (x) { return x.other && a.other ? '기타(' + a.other + ')' : x.label; }).join(' / ');
-      } else if (q.type === 'scale5') {
-        text = a.value + '점';
-      } else if (q.type === 'matrix') {
-        text = q.rows.map(function (r) { return r.label + '=' + q.cols[a.rows[r.value] - 1]; }).join(' / ');
-      } else if (q.type === 'text') {
-        text = a.text;
-      }
-      rows.push([q.id, q.title, text]);
-    });
-    var csv = rows.map(function (r) {
-      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
-    }).join('\r\n');
-    var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var $a = $('<a>', { href: url, download: 'survey_response.csv' }).appendTo('body');
-    $a[0].click();
-    $a.remove();
-    URL.revokeObjectURL(url);
+  function drawStats(head, d) {
+    if (!d || !d.ok || !d.count) {
+      $stage.html(head + '<article class="qcard"><p class="empty">아직 응답이 없습니다. 첫 응답을 남겨 주세요.</p></article>');
+      return;
+    }
+    var label = function (qid, v) {
+      var q = findQuestion(qid);
+      var o = q && q.options ? q.options.filter(function (x) { return x.value === v; })[0] : null;
+      return o ? o.label : (v === '' ? '응답 안 함' : v);
+    };
+    var exps = survey.questions.filter(function (q) { return q.type === 'exp'; });
+    var mx = findQuestion('Q6');
+    $stage.html(head +
+      '<div class="stats">' +
+        '<article class="qcard stat-total"><p class="q-num">RESPONSES</p><p class="stat-count"><strong>' + d.count + '</strong>명 응답</p>' +
+          (d.count < 5 ? '<p class="q-desc">응답이 쌓일수록 그래프가 더 정확해집니다.</p>' : '') + '</article>' +
+        statCard('경험별 평균 점수 (5점 만점)', 'c-exp') +
+        statCard('기술별 평균 (3점 만점)', 'c-tech') +
+        statCard('응답자 구분', 'c-role') +
+        statCard('면접에서 더 이야기 나눠 보고 싶은지', 'c-final') +
+        statCard('면접에서 더 듣고 싶은 경험 (응답 수)', 'c-want', 'stat-wide') +
+      '</div>');
+    drawChart('c-exp', 'bar', exps.map(function (q) { return q.area; }), exps.map(function (q) { return d.exp[q.id] || 0; }), { max: 5, horizontal: true });
+    drawChart('c-tech', 'bar', mx.rows.map(function (r) { return r.label.replace(/ \(.+\)/, ''); }), mx.rows.map(function (r) { return d.tech[r.value] || 0; }), { max: 3, horizontal: true });
+    var roles = Object.keys(d.roles);
+    drawChart('c-role', 'doughnut', roles.map(function (v) { return label('Q1', v); }), roles.map(function (v) { return d.roles[v]; }));
+    var wants = Object.keys(d.wants).sort(function (x, y) { return d.wants[y] - d.wants[x]; });
+    drawChart('c-want', 'bar', wants.map(function (v) { return wrapLabel(label('Q7', v)); }), wants.map(function (v) { return d.wants[v]; }), { horizontal: true, integer: true });
+    var finals = Object.keys(d.final);
+    drawChart('c-final', 'doughnut', finals.map(function (v) { return label('Q9', v); }), finals.map(function (v) { return d.final[v]; }));
+  }
+
+  function statCard(title, id, cls) {
+    return '<article class="qcard stat ' + (cls || '') + '"><h2 class="stat-title">' + esc(title) + '</h2><div class="chart-box"><canvas id="' + id + '" role="img" aria-label="' + esc(title) + '"></canvas></div></article>';
+  }
+
+  // 긴 보기 이름은 차트 축에서 잘리지 않게 두 줄로 나눈다
+  function wrapLabel(text) {
+    if (text.length <= 12) return text;
+    var cut = text.lastIndexOf(' ', Math.ceil(text.length / 2) + 2);
+    return cut > 0 ? [text.slice(0, cut), text.slice(cut + 1)] : text;
+  }
+
+  var PALETTE = ['#1b2559', '#ffc83d', '#4c63d2', '#f08a5d', '#8fa3ff', '#b9c2d8'];
+
+  function drawChart(id, type, labels, data, opt) {
+    opt = opt || {};
+    if (typeof Chart === 'undefined' || !document.getElementById(id)) return;
+    var ds = { data: data, borderWidth: type === 'doughnut' ? 0 : 2 };
+    if (type === 'radar') $.extend(ds, { backgroundColor: 'rgba(255, 200, 61, .35)', borderColor: '#1b2559', pointBackgroundColor: '#1b2559' });
+    if (type === 'bar') $.extend(ds, { backgroundColor: '#1b2559', borderRadius: 6, borderWidth: 0, maxBarThickness: 28 });
+    if (type === 'doughnut') ds.backgroundColor = PALETTE;
+    var scale = { min: 0, ticks: opt.integer ? { precision: 0 } : { stepSize: 1 } };
+    if (opt.max) scale.max = opt.max;
+    var options = {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,   // 애니메이션을 켜면 레이더 차트 점이 그려지지 않는 경우가 있어 끈다
+      plugins: { legend: { display: type === 'doughnut', position: 'bottom' } }
+    };
+    if (type === 'radar') options.scales = { r: $.extend({ ticks: { stepSize: 1, backdropColor: 'transparent' } }, { min: 0, max: opt.max || 5 }) };
+    if (type === 'bar') {
+      options.indexAxis = opt.horizontal ? 'y' : 'x';
+      options.scales = opt.horizontal ? { x: scale, y: { grid: { display: false } } } : { y: scale };
+    }
+    charts.push(new Chart(document.getElementById(id), { type: type, data: { labels: labels, datasets: [ds] }, options: options }));
+  }
+
+  function clearCharts() { charts.forEach(function (c) { c.destroy(); }); charts = []; }
+
+  /* ---------- 시작 화면 ---------- */
+
+  function renderIntro() {
+    $('.bar').prop('hidden', true);
+    var saved = load();
+    var resume = saved && saved.index > -1 && !saved.submittedAt && saved.mode === 'step';
+    var done = saved && saved.submittedAt;
+    $stage.html('<article class="qcard intro enter">' +
+      '<p class="q-num">START<span class="q-head">' + esc(survey.title) + '</span></p>' +
+      '<p class="intro-lead">' + esc(survey.intro.lead) + '</p>' +
+      '<ul class="intro-list">' + survey.intro.items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<div class="intro-btns">' +
+        (resume ? '<button type="button" class="big-btn big-main" data-act="resume"><strong>이어서 응답하기</strong><span>멈춘 문항부터 다시 시작</span></button>'
+                : '<button type="button" class="big-btn big-main" data-act="start"><strong>하나씩 응답하기</strong><span>한 화면에 한 문항, 약 2분</span></button>') +
+        '<button type="button" class="big-btn" data-act="all"><strong>전체 문항 한 번에 보기</strong><span>프로젝트와 문항을 한 페이지에서</span></button>' +
+        (done ? '<button type="button" class="big-btn" data-act="mine"><strong>내 결과 다시 보기</strong><span>제출한 응답의 결과</span></button>' : '') +
+      '</div>' +
+      '<p class="intro-stats"><button type="button" class="link-btn" data-act="stats">응답하지 않고 전체 응답 결과만 보기 →</button></p>' +
+      '</article>');
   }
 
   /* ---------- 이벤트 ---------- */
 
-  $stage.on('click', '[data-act]', function () {
-    switch ($(this).data('act')) {
+  $(document).on('click', '[data-act]', function () {
+    var act = $(this).data('act');
+    clearCharts();
+    switch (act) {
       case 'start':
-        state.startedAt = Date.now();
-        state.index = nextIndex(-1);
-        save();
-        renderQuestion();
-        break;
+        reset(); state.mode = 'step'; state.startedAt = Date.now(); state.index = nextIndex(-1); save(); renderStep(); break;
       case 'resume':
-        state = load();
-        renderQuestion();
-        break;
+        state = load(); renderStep(); break;
+      case 'all':
+        if (state.submittedAt) reset();
+        renderAll(); break;
       case 'restart':
-        reset();
-        renderIntro();
-        break;
+        reset(); renderIntro(); break;
       case 'home':
-        renderIntro();
-        break;
-      case 'next': goNext(); break;
+        renderIntro(); break;
+      case 'next': goNext(false); break;
+      case 'skip': goNext(true); break;
       case 'prev': goPrev(); break;
-      case 'csv': downloadCsv(); break;
+      case 'submit-all': submitAll(); break;
+      case 'mine': state = load(); renderMine(); break;
+      case 'stats': renderStats(); break;
+      case 'retry': state.saved = 'sending'; updateSaveNote(); submit(); break;
     }
   });
 
-  // 보기를 고르면 오류 문구를 지우고, '기타'를 고를 때만 입력칸을 연다
-  $stage.on('change', '.opt input[type=radio], .opt input[type=checkbox]', function () {
-    var changed = this;
-    var $card = $stage.find('.question');
-    $card.find('.q-error').text('');
-    $card.find('.opt').each(function () {
-      var $opt = $(this);
-      var on = $opt.find('input[type=radio], input[type=checkbox]').prop('checked');
-      var $other = $opt.find('.other-input');
-      $other.prop('disabled', !on);
-      // 방금 '기타'를 골랐다면 바로 입력할 수 있게 커서를 옮긴다
-      if (on && $other.length && $.contains(this, changed)) $other.focus();
-    });
+  // 카드 뒤집기
+  $stage.on('click', '[data-flip]', function () {
+    var $flip = $(this).closest('.flip').toggleClass('is-flipped');
+    var on = $flip.hasClass('is-flipped');
+    $flip.find('.flip-front').attr('aria-hidden', on);
+    $flip.find('.flip-back').attr('aria-hidden', !on);
+    $flip.find('.flip-front .exp-more').attr('aria-expanded', on);
+    $flip.find(on ? '.flip-back .exp-more' : '.flip-front .exp-more').focus();
   });
 
-  // 복수 선택 최대 개수 제한
-  $stage.on('change', '.opt input[type=checkbox]', function () {
-    var q = survey.questions[state.index];
-    var $checked = $stage.find('.opt input[type=checkbox]:checked');
-    if (q.max && $checked.length > q.max) {
-      this.checked = false;
-      $(this).closest('.opt').find('.other-input').prop('disabled', true);
-      $stage.find('.q-error').text('최대 ' + q.max + '개까지 고를 수 있습니다.');
+  // 응답이 바뀔 때: 오류 문구 지우기, 기타 입력칸 열고 닫기, 전체 보기면 분기 다시 계산
+  $stage.on('change', '.qcard input, .qcard textarea', function () {
+    var $card = $(this).closest('.qcard');
+    $card.removeClass('has-error').find('.q-error').text('');
+    if (this.type === 'checkbox' || this.type === 'radio') {
+      $card.find('.choice').each(function () {
+        var on = $(this).find('input').prop('checked');
+        var $other = $(this).next('.other');
+        if ($other.length) {
+          $other.prop('disabled', !on);
+          if (on && this.contains(document.activeElement)) $other.focus();
+        }
+      });
     }
-    $stage.find('.count-note').text($stage.find('.opt input[type=checkbox]:checked').length + ' / ' + q.max + '개 선택');
+    if (state.mode === 'all') syncAll($card.data('id'));
   });
 
-  $stage.on('change', '.scale input, .scale-circles input, .scale-numbers input, .matrix input', function () { $stage.find('.q-error').text(''); });
-
-  // 막대형 척도: 움직이면 말풍선 문구와 채워진 막대 길이를 바꾼다
-  $stage.on('input change', '.slider-input', function () {
-    var q = survey.questions[state.index];
+  // 막대형 척도: 움직이면 말풍선과 채운 길이를 바꾼다
+  $stage.on('input change', '.sld-input', function () {
+    var q = findQuestion($(this).closest('.qcard').data('id'));
     var v = Number(this.value);
-    var text = v + '점 ' + q.labels[v - 1];
+    var text = v + '점, ' + q.labels[v - 1];
     $(this).attr({ 'data-touched': '1', 'aria-valuetext': text }).css('--pct', ((v - 1) * 25) + '%');
-    $(this).closest('.scale-slider').addClass('is-touched').find('.sl-bubble').text(text);
-    $stage.find('.q-error').text('');
+    $(this).closest('.sld').addClass('is-touched').find('.sld-bubble').text(text);
   });
 
-  $stage.on('input', '.textarea', function () {
-    $stage.find('.text-count').text(this.value.length);
+  // 글자를 입력하는 중에도 오류 문구를 지운다
+  $stage.on('input', '.qcard input[type="text"], .qcard textarea', function () {
+    $(this).closest('.qcard').removeClass('has-error').find('.q-error').text('');
   });
 
-  // 엔터로 다음 문항 (textarea 는 줄바꿈이라 제외)
-  $stage.on('keydown', 'input', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); goNext(); }
+  $stage.on('input', '.comment', function () { $(this).closest('.qcard').find('.count-now').text(this.value.length); });
+
+  // 하나씩 보기에서는 엔터로 다음 문항
+  $stage.on('keydown', '.qcard input:not(.other)', function (e) {
+    if (e.key === 'Enter' && state.mode === 'step') { e.preventDefault(); goNext(false); }
   });
 
   /* ---------- 시작: 문항 JSON 불러오기 ---------- */
 
+  $('body').append('<input type="text" id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">');
+
   $.ajax({ url: 'data/questions.json', dataType: 'json', cache: false })
     .done(function (data) {
       survey = data;
-      document.title = data.title;
       var saved = load();
-      if (saved && saved.finishedAt) { state = saved; renderResult(); return; }
+      if (saved) state = saved;
+      if (location.hash === '#stats') { renderStats(); return; }
       renderIntro();
     })
     .fail(function () {
-      $stage.html('<section class="card"><p class="lead">문항을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p></section>');
+      $stage.html('<article class="qcard"><p class="empty">문항을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p></article>');
     });
 
 })(jQuery);
