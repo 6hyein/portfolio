@@ -10,7 +10,7 @@ var SHEET_NAME = 'responses';
 // 시트 열 순서. KEYS 는 설문 JS 가 보내는 값의 이름, HEADERS 는 시트 첫 줄에 보일 이름
 var KEYS = ['mode', 'role', 'Q2', 'Q3', 'Q4', 'Q5', 'html', 'css', 'jquery', 'ajax', 'js',
   'wants', 'wantsOther', 'first', 'final', 'comment', 'seconds', 'flags', 'total'];
-var HEADERS = ['받은 시각', '응답 방식', '응답자 구분', 'Q2 웹테스트', 'Q3 정답 검수', 'Q4 운영과 데이터', 'Q5 새로 만들기',
+var HEADERS = ['받은 시각', '응답 방식', '응답자 구분', 'Q2 웹테스트', 'Q3 정답 검수', 'Q4 신청 폼', 'Q5 새로 만들기',
   'HTML5', 'CSS3', 'jQuery', 'Ajax', 'JavaScript', 'Q7 더 듣고 싶은 경험', 'Q7 기타', 'Q8 가장 먼저', 'Q9 면접 의향',
   '한 줄 의견', '응답 시간(초)', '품질 확인', '종합 점수'];
 
@@ -20,7 +20,7 @@ var LABELS = {
   role: { dev: '실무진', exec: '임원진', hr: '인사 담당', visit: '그냥 구경' },
   wants: {
     save: '답안 저장 순서', grade: '점수 구간별 결과표', check: '정답 검수', schedule: '기한 조율',
-    data: 'SELECT, INSERT 데이터 작업', rebuild: '홈페이지 재구축', etc: '기타'
+    data: 'SELECT, INSERT 데이터 작업', form: '신청 폼과 입력값 검증', api: '광고주 서버 연동', rebuild: '홈페이지 재구축', etc: '기타'
   },
   final: { yes: '네, 만나 보고 싶다', more: '서류를 더 보고 정하겠다', no: '아직 잘 모르겠다' }
 };
