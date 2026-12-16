@@ -503,7 +503,7 @@
     rows.forEach(function (r) {
       agg.count++;
       add(agg.roles, r.role, 1);
-      ['Q2', 'Q3', 'Q5', 'html', 'css', 'jquery', 'ajax', 'js'].forEach(function (k) {
+      ['Q2', 'Q3', 'Q4', 'Q5', 'html', 'css', 'jquery', 'ajax', 'js'].forEach(function (k) {
         if (r[k]) { add(agg.sum, k, r[k]); add(agg.cnt, k, 1); }
       });
       r.wants.forEach(function (w) { add(agg.wants, w, 1); });
@@ -574,7 +574,7 @@
       return;
     }
     d.exp = {}; d.tech = {};
-    ['Q2', 'Q3', 'Q5'].forEach(function (k) { d.exp[k] = avgOf(d, k); });
+    ['Q2', 'Q3', 'Q4', 'Q5'].forEach(function (k) { d.exp[k] = avgOf(d, k); });
     ['html', 'css', 'jquery', 'ajax', 'js'].forEach(function (k) { d.tech[k] = avgOf(d, k); });
 
     var label = function (qid, v) {
