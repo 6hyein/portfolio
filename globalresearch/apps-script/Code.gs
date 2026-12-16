@@ -14,6 +14,26 @@ var HEADERS = ['받은 시각', '응답 방식', '응답자 구분', 'Q2 웹테�
   'HTML5', 'CSS3', 'jQuery', 'Ajax', 'JavaScript', 'Q7 더 듣고 싶은 경험', 'Q7 기타', 'Q8 가장 먼저', 'Q9 면접 의향',
   '한 줄 의견', '응답 시간(초)', '품질 확인', '종합 점수'];
 
+// 설문 JS 는 영어 코드로 보내고, 시트에는 한글로 바꿔 저장한다. 집계할 때는 다시 코드로 바꾼다
+var LABELS = {
+  mode: { step: '하나씩', all: '전체 보기' },
+  role: { dev: '실무진', exec: '임원진', hr: '인사 담당', visit: '그냥 구경' },
+  wants: {
+    save: '답안 저장 순서', grade: '점수 구간별 결과표', check: '정답 검수', schedule: '기한 조율',
+    data: 'SELECT, INSERT 데이터 작업', rebuild: '홈페이지 재구축', etc: '기타'
+  },
+  final: { yes: '네, 만나 보고 싶다', more: '서류를 더 보고 정하겠다', no: '아직 잘 모르겠다' }
+};
+LABELS.first = LABELS.wants;
+var LIST_SEP = ' / ';   // 여러 개 고른 값 구분. 보기 이름에 쉼표가 있어 / 로 나눈다
+
+function toLabel_(key, code) { return (LABELS[key] && LABELS[key][code]) || code; }
+function toCode_(key, text) {
+  var map = LABELS[key] || {};
+  for (var c in map) if (map[c] === text) return c;
+  return text;   // 처음 영어 코드로 저장된 줄도 그대로 집계
+}
+
 var EXP = ['Q2', 'Q3', 'Q4', 'Q5'];
 var TECH = ['html', 'css', 'jquery', 'ajax', 'js'];
 
@@ -74,6 +94,8 @@ function doPost(e) {
     else if (k === 'seconds' || k === 'total') row.push(Math.max(0, Math.min(100000, Number(v) || 0)));
     else if (k === 'comment') row.push(safeText_(v, 200));
     else if (k === 'wantsOther') row.push(safeText_(v, 50));
+    else if (k === 'wants') row.push(String(v || '').split(',').filter(String).map(function (w) { return toLabel_('wants', w); }).join(LIST_SEP));
+    else if (LABELS[k]) row.push(safeText_(toLabel_(k, String(v == null ? '' : v)), 100));
     else row.push(safeText_(v, 100));
   });
 
@@ -97,16 +119,17 @@ function doGet(e) {
 
   var sheet = getSheet_();
   var last = sheet.getLastRow();
-  var out = { ok: true, count: 0, roles: {}, exp: {}, tech: {}, wants: {}, final: {} };
+  // sum, cnt 는 화면에서 예시 데이터와 합칠 때 쓴다
+  var out = { ok: true, count: 0, roles: {}, exp: {}, tech: {}, wants: {}, final: {}, sum: {}, cnt: {} };
   if (last < 2) return json_(out);
 
   var rows = sheet.getRange(2, 1, last - 1, HEADERS.length).getValues();
   var col = function (k) { return KEYS.indexOf(k) + 1; };   // 0번 열은 받은 시각
-  var sum = {}, cnt = {};
+  var sum = out.sum, cnt = out.cnt;
 
   rows.forEach(function (r) {
     out.count++;
-    var role = String(r[col('role')]);
+    var role = toCode_('role', String(r[col('role')]));
     out.roles[role] = (out.roles[role] || 0) + 1;
 
     EXP.concat(TECH).forEach(function (k) {
@@ -114,11 +137,14 @@ function doGet(e) {
       if (v > 0) { sum[k] = (sum[k] || 0) + v; cnt[k] = (cnt[k] || 0) + 1; }
     });
 
-    String(r[col('wants')]).split(',').forEach(function (w) {
+    var wants = String(r[col('wants')]);
+    wants = wants.indexOf(LIST_SEP) > -1 || toCode_('wants', wants) !== wants ? wants.split(LIST_SEP) : wants.split(',');
+    wants.forEach(function (w) {
+      w = toCode_('wants', w.trim());
       if (w) out.wants[w] = (out.wants[w] || 0) + 1;
     });
 
-    var fin = String(r[col('final')]);
+    var fin = toCode_('final', String(r[col('final')]));
     if (fin) out.final[fin] = (out.final[fin] || 0) + 1;
   });
 

@@ -486,29 +486,97 @@
 
   /* ---------- 전체 응답 결과 ---------- */
 
+  /*
+   * 전체 응답 결과 = 구글 시트의 실제 응답 + 포트폴리오 시연용 예시 응답 30명(data/sample.json)
+   * 예시 응답은 시트에 넣지 않고 화면에서만 합친다. 화면에 몇 명이 예시인지 늘 표시하고,
+   * '실제 응답만 보기'로 예시를 뺀 결과도 볼 수 있다.
+   */
+  var statsView = 'all';     // all: 실제 + 예시 / real: 실제만
+  var statsCache = null;     // { real, sample }
+
+  function emptyAgg() { return { count: 0, roles: {}, wants: {}, final: {}, sum: {}, cnt: {} }; }
+
+  // 예시 응답 한 줄씩을 실제 집계와 같은 모양으로 모은다
+  function aggregateRows(rows) {
+    var agg = emptyAgg();
+    var add = function (obj, k, n) { obj[k] = (obj[k] || 0) + n; };
+    rows.forEach(function (r) {
+      agg.count++;
+      add(agg.roles, r.role, 1);
+      ['Q2', 'Q3', 'Q4', 'Q5', 'html', 'css', 'jquery', 'ajax', 'js'].forEach(function (k) {
+        if (r[k]) { add(agg.sum, k, r[k]); add(agg.cnt, k, 1); }
+      });
+      r.wants.forEach(function (w) { add(agg.wants, w, 1); });
+      if (r.final) add(agg.final, r.final, 1);
+    });
+    return agg;
+  }
+
+  // 시트 집계에 sum, cnt 가 없으면(이전 버전 배포) 평균 x 인원으로 되살린다
+  function normalizeReal(d) {
+    var agg = $.extend(emptyAgg(), { count: d.count, roles: d.roles || {}, wants: d.wants || {}, final: d.final || {} });
+    if (d.sum && d.cnt) { agg.sum = d.sum; agg.cnt = d.cnt; return agg; }
+    $.each($.extend({}, d.exp, d.tech), function (k, avg) { if (avg) { agg.sum[k] = avg * d.count; agg.cnt[k] = d.count; } });
+    return agg;
+  }
+
+  function mergeAgg(a, b) {
+    var out = emptyAgg();
+    out.count = a.count + b.count;
+    ['roles', 'wants', 'final', 'sum', 'cnt'].forEach(function (key) {
+      [a[key], b[key]].forEach(function (obj) { $.each(obj, function (k, n) { out[key][k] = (out[key][k] || 0) + n; }); });
+    });
+    return out;
+  }
+
+  function avgOf(agg, k) { return agg.cnt[k] ? Math.round(agg.sum[k] / agg.cnt[k] * 10) / 10 : 0; }
+
+  function statsHead() {
+    return '<div class="all-head"><p>지금까지 쌓인 응답을 집계한 결과입니다. 주관식 의견은 공개하지 않습니다.</p>' +
+      '<button type="button" class="btn btn-ghost" data-act="home">처음으로</button></div>';
+  }
+
   function renderStats() {
     $('.bar').prop('hidden', true);
     window.scrollTo(0, 0);
-    var head = '<div class="all-head"><p>지금까지 쌓인 응답을 집계한 결과입니다. 주관식 의견은 공개하지 않습니다.</p>' +
-      '<button type="button" class="btn btn-ghost" data-act="home">처음으로</button></div>';
-    if (!survey.endpoint) {
-      $stage.html(head + '<article class="qcard"><p class="empty">아직 응답 저장 주소가 연결되지 않았습니다. 연결되면 이 자리에 전체 응답 그래프가 나옵니다.</p></article>');
-      return;
-    }
-    $stage.html(head + '<article class="qcard"><p class="empty">응답을 불러오는 중입니다.</p></article>');
-    fetch(survey.endpoint + '?action=stats')
-      .then(function (res) { return res.json(); })
-      .then(function (d) { drawStats(head, d); })
-      .catch(function () {
-        $stage.html(head + '<article class="qcard"><p class="empty">응답을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p></article>');
-      });
+    $stage.html(statsHead() + '<article class="qcard"><p class="empty">응답을 불러오는 중입니다.</p></article>');
+    var sample = $.ajax({ url: 'data/sample.json', dataType: 'json', cache: false });
+    var real = survey.endpoint
+      ? fetch(survey.endpoint + '?action=stats').then(function (res) { return res.json(); }).then(function (d) { return d && d.ok ? normalizeReal(d) : null; }, function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([sample, real]).then(function (res) {
+      statsCache = { sample: aggregateRows(res[0].rows), real: res[1] };
+      drawStats();
+    }, function () {
+      $stage.html(statsHead() + '<article class="qcard"><p class="empty">응답을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p></article>');
+    });
   }
 
-  function drawStats(head, d) {
-    if (!d || !d.ok || !d.count) {
-      $stage.html(head + '<article class="qcard"><p class="empty">아직 응답이 없습니다. 첫 응답을 남겨 주세요.</p></article>');
+  function drawStats() {
+    clearCharts();
+    var real = statsCache.real, sample = statsCache.sample;
+    var realCount = real ? real.count : 0;
+    var d = statsView === 'real' ? (real || emptyAgg()) : (real ? mergeAgg(real, sample) : sample);
+
+    var summary = statsView === 'real'
+      ? '<p class="stat-count"><strong>' + realCount + '</strong>명 응답</p><p class="sample-note">예시 데이터를 뺀 실제 응답만 보고 있습니다.</p>'
+      : '<p class="stat-count"><strong>' + d.count + '</strong>명 응답</p>' +
+        '<p class="sample-note"><strong>실제 응답 ' + realCount + '명 + 예시 데이터 ' + sample.count + '명</strong>을 합친 결과입니다. ' +
+        '예시 데이터는 포트폴리오 시연용으로 넣은 가상 응답이며, 구글 시트에는 실제 응답만 저장됩니다.</p>';
+    if (!real) summary += '<p class="q-desc">' + (statsView === 'real' ? '실제 응답을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.' : '실제 응답을 불러오지 못해 지금은 예시 데이터만 보여 드립니다.') + '</p>';
+    var toggle = '<div class="view-toggle" role="group" aria-label="보기 선택">' +
+      '<button type="button" data-act="view-all" aria-pressed="' + (statsView === 'all') + '">예시 포함</button>' +
+      '<button type="button" data-act="view-real" aria-pressed="' + (statsView === 'real') + '">실제 응답만</button></div>';
+    var totalCard = '<article class="qcard stat-total"><div class="stat-top"><p class="q-num">RESPONSES</p>' + toggle + '</div>' + summary + '</article>';
+
+    if (!d.count) {
+      $stage.html(statsHead() + '<div class="stats">' + totalCard + '<article class="qcard stat-wide"><p class="empty">아직 실제 응답이 없습니다. 첫 응답을 남겨 주세요.</p></article></div>');
       return;
     }
+    d.exp = {}; d.tech = {};
+    ['Q2', 'Q3', 'Q4', 'Q5'].forEach(function (k) { d.exp[k] = avgOf(d, k); });
+    ['html', 'css', 'jquery', 'ajax', 'js'].forEach(function (k) { d.tech[k] = avgOf(d, k); });
+
     var label = function (qid, v) {
       var q = findQuestion(qid);
       var o = q && q.options ? q.options.filter(function (x) { return x.value === v; })[0] : null;
@@ -516,10 +584,8 @@
     };
     var exps = survey.questions.filter(function (q) { return q.type === 'exp'; });
     var mx = findQuestion('Q6');
-    $stage.html(head +
-      '<div class="stats">' +
-        '<article class="qcard stat-total"><p class="q-num">RESPONSES</p><p class="stat-count"><strong>' + d.count + '</strong>명 응답</p>' +
-          (d.count < 5 ? '<p class="q-desc">응답이 쌓일수록 그래프가 더 정확해집니다.</p>' : '') + '</article>' +
+    $stage.html(statsHead() +
+      '<div class="stats">' + totalCard +
         statCard('경험별 평균 점수 (5점 만점)', 'c-exp') +
         statCard('기술별 평균 (3점 만점)', 'c-tech') +
         statCard('응답자 구분', 'c-role') +
@@ -616,7 +682,9 @@
       case 'prev': goPrev(); break;
       case 'submit-all': submitAll(); break;
       case 'mine': state = load(); renderMine(); break;
-      case 'stats': renderStats(); break;
+      case 'stats': statsView = 'all'; renderStats(); break;
+      case 'view-all': statsView = 'all'; drawStats(); break;
+      case 'view-real': statsView = 'real'; drawStats(); break;
       case 'retry': state.saved = 'sending'; updateSaveNote(); submit(); break;
     }
   });
