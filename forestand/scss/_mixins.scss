@@ -1,0 +1,75 @@
+@use "sass:map";
+@use "variables" as *;
+
+// 반응형: @include mq(tablet) { ... } → max-width: 860px
+@mixin mq($name) {
+    @media (max-width: map.get($breakpoints, $name)) {
+        @content;
+    }
+}
+
+// 화면에는 숨기고 스크린 리더에는 읽히게
+@mixin blind {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// 글자 아래 강조색 선이 왼쪽부터 그어지는 hover
+@mixin line-hover($color: $point, $h: 2px) {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -4px;
+        height: $h;
+        background: $color;
+        transform: scaleX(0);
+        transform-origin: right center;
+        transition: transform .45s $ease;
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &.is-active::after {
+        transform: scaleX(1);
+        transform-origin: left center;
+    }
+}
+
+// 입체 버튼: 아래쪽 두께가 있고 hover 하면 눌림
+// $base는 원래 있던 transform(가운데 정렬 등)
+@mixin press($edge, $depth: 5px, $base: null, $soft: 0 12px 26px rgba(0, 0, 0, .16)) {
+    transform: $base;
+    box-shadow: 0 $depth 0 $edge, $soft;
+    transition: transform .16s ease, box-shadow .16s ease;
+
+    &:hover,
+    &:focus-visible {
+        transform: $base translateY($depth - 2px);
+        box-shadow: 0 2px 0 $edge, 0 4px 10px rgba(0, 0, 0, .12);
+    }
+
+    &:active {
+        transform: $base translateY($depth);
+        box-shadow: 0 0 0 $edge, 0 2px 6px rgba(0, 0, 0, .1);
+    }
+}
+
+// 영문 작은 제목 (ABOUT, WORKS 등)
+@mixin label-en($size: 13px) {
+    font-family: $font-display;
+    font-size: $size;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
