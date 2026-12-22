@@ -1098,29 +1098,63 @@ img {
 .career .sec-head {
   margin-bottom: 30px;
 }
-.career__list li {
-  display: flex;
-  gap: 30px;
-  padding: 22px 0;
+.career__list {
+  border-top: 2px solid #111;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 40px;
+  padding: 30px 0;
   border-bottom: 1px solid #e3e3e3;
-  font-size: 17px;
 }
-.career__list li strong,
-.career__list li span:nth-of-type(1) {
-  flex: 0 0 200px;
+@media (max-width: 860px) {
+  .job {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 24px 0;
+  }
 }
-.career__list li span:nth-of-type(1) {
+.job__head strong,
+.job__head span {
+  display: block;
+}
+.job__head strong {
+  margin-bottom: 6px;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.job__head span {
+  color: #1f6148;
+  font-weight: 700;
+}
+.job__head span + span {
   color: #6b6b6b;
+  font-weight: 400;
 }
-@media (max-width: 600px) {
-  .career__list li {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .career__list li strong,
-  .career__list li span:nth-of-type(1) {
-    flex: none;
-  }
+.job__body p {
+  margin-bottom: 14px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.job dl {
+  display: grid;
+  gap: 8px;
+}
+.job dl div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+}
+.job dt {
+  color: #1f6148;
+  font-size: 15px;
+  font-weight: 700;
+}
+.job dd {
+  font-size: 16px;
 }
 
 .footer {

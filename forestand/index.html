@@ -22,18 +22,18 @@
     <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-    <a class="skip" href="#sites">본문 바로가기</a>
+    <a class="skip" href="#career">본문 바로가기</a>
 
     <header class="nav">
         <div class="nav__inner">
             <a class="brand" href="#top">육혜인<span>Web Developer</span></a>
             <nav class="nav__menu" aria-label="페이지 안 이동">
+                <a href="#career">Career</a>
                 <a href="#sites">Sites</a>
                 <a href="#works">Works</a>
                 <a href="#archive">Archive</a>
                 <a href="#skills">Skills</a>
                 <a href="#standard">Standard</a>
-                <a href="#career">Career</a>
                 <a href="mailto:6hyein2013@gmail.com" class="nav__mail">Contact</a>
             </nav>
         </div>
@@ -52,16 +52,56 @@
                 <h1 class="hero__title" id="intro-title">
                     <span class="hero__line"><span>화면부터 <mark>PHP까지</mark></span></span>
                     <span class="hero__line"><span><mark>이어서 만드는</mark></span></span>
-                    <span class="hero__line hero__line--sub"><span>풀스택 웹 개발자 육혜인입니다.</span></span>
+                    <span class="hero__line hero__line--sub"><span>PHP 사이트를 운영해 온 개발자이자 퍼블리셔, 육혜인입니다.</span></span>
                 </h1>
                 <ul class="hero__stats">
-                    <li><b data-count="32">32</b><em>종</em><span>상담 신청 랜딩페이지</span></li>
-                    <li><b data-count="3">3</b><em>곳</em><span>광고주 API 연동</span></li>
-                    <li><b data-count="6">6</b><em>곳</em><span>개발하고 운영한 교육 사이트</span></li>
+                    <li><b data-count="6">6</b><em>곳</em><span>교육 사이트 개발과 운영</span></li>
+                    <li><b data-count="5">5</b><em>곳 이상</em><span>광고회사 PHP 사이트 운영</span></li>
+                    <li><b data-count="32">32</b><em>종</em><span>퍼블리싱한 랜딩페이지</span></li>
                 </ul>
                 <p class="hero__mail"><a href="mailto:6hyein2013@gmail.com">6hyein2013@gmail.com</a></p>
             </div>
-            <a class="hero__scroll" href="#sites"><span>Scroll</span></a>
+            <a class="hero__scroll" href="#career"><span>Scroll</span></a>
+        </section>
+
+        <!-- 경력 -->
+        <section class="career" id="career" aria-labelledby="career-title">
+            <div class="container">
+                <h2 id="career-title" class="sec-head"><small>Career</small>경력</h2>
+                <ul class="career__list">
+                    <li class="job reveal">
+                        <div class="job__head"><strong>㈜티앤제이비즈</strong><span>웹 개발자(PHP)</span><span>2024.02 ~ 2026.10 (2년 9개월)</span></div>
+                        <div class="job__body">
+                            <p>사내 유일 개발자로 5곳 넘는 PHP 사이트를 운영했습니다.</p>
+                            <dl>
+                                <div><dt>운영</dt><dd>입사 전부터 있던 PHP 코드를 읽어 가며 수정, 데이터 조회와 정리, 외부 업체 사이트 오픈 전 QA</dd></div>
+                                <div><dt>개발</dt><dd>광고주 API 연동 3곳 추가, 전송 로그, 신청 값 DB 저장, 문의 메일 발송</dd></div>
+                                <div><dt>퍼블리싱</dt><dd>상담 신청 랜딩페이지 32종, 회사 홈페이지 재구축, 8개 언어 번역 메뉴</dd></div>
+                            </dl>
+                        </div>
+                    </li>
+                    <li class="job reveal">
+                        <div class="job__head"><strong>㈜마이패스</strong><span>웹 개발자(PHP)</span><span>2021.02 ~ 2023.05 (2년 4개월)</span></div>
+                        <div class="job__body">
+                            <p>교육 사이트 6곳의 결제, 회원, 관리자 기능을 개발하고 운영했습니다.</p>
+                            <dl>
+                                <div><dt>운영</dt><dd>공통 코드는 그대로 두고 필요한 기능을 해당 페이지에 추가, 테스트 사이트에서 확인한 뒤 반영</dd></div>
+                                <div><dt>개발</dt><dd>결제사 교체와 환불 관리자, 알림톡, 소셜 로그인, 온라인 모의고사, 교재 배송관리, 대학 솔루션</dd></div>
+                                <div><dt>퍼블리싱</dt><dd>PC 전용 사이트를 반응형으로 바꾸고 같은 구조를 6곳에 적용</dd></div>
+                            </dl>
+                        </div>
+                    </li>
+                    <li class="job reveal">
+                        <div class="job__head"><strong>모노얼라이언스</strong><span>퍼블리셔(계약직)</span><span>2020.08 ~ 2020.12 (5개월)</span></div>
+                        <div class="job__body">
+                            <p>금융권, 공공기관 사이트를 퍼블리싱했습니다.</p>
+                            <dl>
+                                <div><dt>퍼블리싱</dt><dd>5인 팀에서 사이트 퍼블리싱과 JSP 화면 문구 유지보수</dd></div>
+                            </dl>
+                        </div>
+                    </li>
+                </ul>
+            </div>
         </section>
 
         <!-- 작업한 사이트와 담당 범위 -->
@@ -198,18 +238,6 @@
                         </ul>
                     </div>
                 </div>
-            </div>
-        </section>
-
-        <!-- 경력 -->
-        <section class="career" id="career" aria-labelledby="career-title">
-            <div class="container">
-                <h2 id="career-title" class="sec-head"><small>Career</small>경력</h2>
-                <ul class="career__list">
-                    <li class="reveal"><strong>㈜티앤제이비즈</strong><span>2024.02 ~ 2026.10</span><span>웹 개발자(PHP). 사내 유일 개발자로 랜딩페이지, 광고주 연동, 5곳 넘는 PHP 사이트 운영</span></li>
-                    <li class="reveal"><strong>㈜마이패스</strong><span>2021.02 ~ 2023.05</span><span>웹 개발자(PHP). 교육 사이트 6곳의 결제, 회원, 관리자 기능 개발과 운영</span></li>
-                    <li class="reveal"><strong>모노얼라이언스</strong><span>2020.08 ~ 2020.12</span><span>퍼블리셔(계약직). 금융권, 공공기관 사이트 퍼블리싱</span></li>
-                </ul>
             </div>
         </section>
 
