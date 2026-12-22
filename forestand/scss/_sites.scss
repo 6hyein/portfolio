@@ -1,0 +1,175 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+// 작업한 사이트와 담당 범위
+.sites {
+    padding: 110px 0 40px;
+    border-top: 1px solid $line;
+
+    @include mq(tablet) {
+        padding: 76px 0 20px;
+    }
+
+    .works__head {
+        margin-bottom: 0;
+    }
+}
+
+.site {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 40px;
+    padding: 26px 0;
+    border-bottom: 1px solid $line;
+
+    @include mq(tablet) {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 22px 0;
+    }
+
+    &__name {
+        strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 19px;
+            letter-spacing: -.03em;
+        }
+
+        .link-site {
+            display: inline-block;
+            color: $point;
+        }
+    }
+
+    dl {
+        display: grid;
+        gap: 6px;
+
+        div {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 12px;
+        }
+    }
+
+    dt {
+        color: $muted;
+        font-size: 15px;
+    }
+
+    dd {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    div:first-child > dd {
+        font-weight: 700;
+    }
+}
+
+// 화면 대신 보여 주는 데이터 흐름 (PHP, API 작업)
+.flowv {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
+    padding: 30px 12%;
+    background: #14382b;
+
+    > span {
+        position: relative;
+        padding: 13px 18px;
+        background: $white;
+        color: $black;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: center;
+
+        & + span::before {
+            content: "↓";
+            position: absolute;
+            left: 50%;
+            top: -27px;
+            transform: translateX(-50%);
+            color: #8fd3b6;
+        }
+
+        @include mq(mobile) {
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+    }
+
+    @include mq(mobile) {
+        gap: 24px;
+        padding: 16px 8%;
+
+        > span + span::before {
+            top: -22px;
+        }
+    }
+}
+
+.detail.is-flow {
+    .laptop,
+    .phone {
+        display: none;
+    }
+
+    .detail__hero {
+        min-height: 330px;
+        align-items: center;
+        padding: 90px 28px 60px;
+    }
+
+    .detail__visual,
+    &.is-open .detail__visual {
+        width: min(1080px, 100%);
+        transform: none;
+    }
+
+    .detail__overview {
+        padding-top: 60px;
+    }
+
+    .fan {
+        display: block;
+    }
+
+    .flowv {
+        flex-direction: row;
+        gap: 36px;
+        padding: 0;
+        background: none;
+
+        > span {
+            flex: 1;
+            display: grid;
+            place-items: center;
+
+            & + span::before {
+                content: "→";
+                left: -26px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: $white;
+            }
+        }
+
+        @include mq(tablet) {
+            flex-direction: column;
+            gap: 28px;
+
+            > span + span::before {
+                content: "↓";
+                left: 50%;
+                top: -26px;
+                transform: translateX(-50%);
+            }
+        }
+    }
+}

@@ -1,0 +1,65 @@
+@use "variables" as *;
+
+@keyframes marq {
+    to { transform: translateX(-50%); }
+}
+
+@keyframes lineUp {
+    to { transform: translateY(0); }
+}
+
+@keyframes markerFill {
+    to { background-size: 100% 100%; }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes scrollLine {
+    from { background-position: 0 100%; }
+    to { background-position: 0 -100%; }
+}
+
+// 격자 칸: 펼쳐져 화면을 덮었다가 반대쪽으로 접힘
+@keyframes tileH {
+    0% { transform: scaleX(0); transform-origin: left center; }
+    45%, 55% { transform: scaleX(1); transform-origin: left center; }
+    56% { transform: scaleX(1); transform-origin: right center; }
+    100% { transform: scaleX(0); transform-origin: right center; }
+}
+
+@keyframes tileV {
+    0% { transform: scaleY(0); transform-origin: center top; }
+    45%, 55% { transform: scaleY(1); transform-origin: center top; }
+    56% { transform: scaleY(1); transform-origin: center bottom; }
+    100% { transform: scaleY(0); transform-origin: center bottom; }
+}
+
+// 움직임 줄이기 설정을 켠 사용자는 애니메이션 끔
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+    }
+
+    .reveal,
+    .hero__line > span,
+    .hero__stats li,
+    .hero__mail {
+        opacity: 1;
+        transform: none;
+    }
+
+    .hero mark {
+        background-size: 100% 100%;
+    }
+}
